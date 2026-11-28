@@ -51,6 +51,8 @@ The permission editor shows the grants of removed tools and lets the administrat
 
 2. **Where they show** (user decision 2026-11-28): in Manage tools, in a group "No longer on the server", with a remove action for each tool. Not chosen: a dimmed tool node in the permission graph.
 
+3. **Remove asks first** (user decision 2026-11-28): the remove action opens the same confirmation as Remove access in the panel of a tool, and the grant leaves the draft only after Remove access.
+
 ---
 
 ## Testing Decisions
@@ -64,6 +66,7 @@ The Admin has no automated tests (AGENTS.md, Verification). Functional test file
 - [ ] 1. The grants of a removed tool are listed in the permission editor.
 - [ ] 2. The administrator removes them and publishes; the document no longer has them.
 - [ ] 3. The tool counter counts only the tools that the editor shows.
+- [ ] 5. The remove action asks for confirmation; Cancel keeps the grant.
 - [ ] 4. `npm run check` and `npm run build` pass.
 
 ---
