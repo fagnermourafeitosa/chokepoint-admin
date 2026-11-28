@@ -3,7 +3,7 @@
 - **Specification ID**: bug-002
 - **Date**: 2026-11-28
 - **Slug**: environment-lost-on-page-load
-- **Status**: Waiting Approve
+- **Status**: Implemented
 - **Owner**: Admin shell (header and routing)
 - **Related Specification**: [059 — Slack Integration](059-2026-11-15-slack-integration.md)
 
