@@ -3,7 +3,7 @@
 - **Specification ID**: bug-003
 - **Date**: 2026-11-28
 - **Slug**: investigate-text-of-outside-instance-tools
-- **Status**: Waiting Approve
+- **Status**: Implemented
 - **Owner**: Investigate
 - **Related Specification**: [Backend bug-001 — The Tools Named in a Token Also Limit Its Calls](../../backend/specs/bug-001-2026-11-28-token-tool-list-on-calls.md)
 
