@@ -3,7 +3,7 @@
 - **Specification ID**: bug-001
 - **Date**: 2026-11-28
 - **Slug**: grants-of-removed-tools
-- **Status**: Waiting Approve
+- **Status**: Implemented
 - **Owner**: Access (permission editor)
 - **Related Specification**: [057 — Tool Review History](057-2026-11-15-tool-review-history.md)
 
