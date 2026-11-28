@@ -168,3 +168,4 @@ Hooks live apart from JSX, one file per concern.
 | 067 | [Direct Sign-in and Landing](specs/067-2026-11-27-direct-sign-in-and-landing.md) | Implemented |
 | bug-001 | [Grants of Removed Tools Are Hidden and Can Not Be Removed](specs/bug-001-2026-11-28-grants-of-removed-tools.md) | In Progress |
 | bug-002 | [The Selected Environment Is Lost on a Page Load](specs/bug-002-2026-11-28-environment-lost-on-page-load.md) | In Progress |
+| bug-003 | [Investigate Has No Text for a Tool Outside the Instance Tools](specs/bug-003-2026-11-28-investigate-text-of-outside-instance-tools.md) | In Progress |
