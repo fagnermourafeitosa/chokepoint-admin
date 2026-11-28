@@ -25,6 +25,10 @@ Functional test of 2026-11-28 on the demo instance (Acme Billing with 60 extra t
 
 No screen lists them, so the administrator can not remove them. A publish of another change keeps them in the document.
 
+### 3. The agent can no longer be published
+
+The publication checks that each granted tool is a reviewed tool of the catalog (Backend 033). With the grants of removed tools in the document, every later publish of the agent fails with "Check the selected subjects, the reviewed tools, the resource types, the rules and their bindings." Found on 2026-11-28 on the demo instance: adding a service to the delegation of `refunds-assistant` could not be published. The administrator can not fix it from the Admin.
+
 ---
 
 ## Solution
