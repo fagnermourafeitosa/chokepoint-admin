@@ -2,7 +2,9 @@ import { ReportOnlyBanner } from '../components/report-only/ReportOnlyBanner';
 import { FirstAccessTour } from '../features/onboarding/FirstAccessTour';
 import { DemoNotice } from '../features/demo/DemoNotice';
 import { useAuth } from "../features/auth/AuthContext";
-import { Outlet } from "react-router";
+import { Outlet, useSearchParams } from "react-router";
+import { useEffect } from "react";
+import { environmentParam } from "../features/auth/useAuthState";
 import { AdminHeader } from "../components/header/AdminHeader";
 import { AdminEnvironmentContext } from "../app/context/AdminEnvironmentContext";
 import { useAdminLayout } from "./hooks/useAdminLayout";
@@ -12,6 +14,13 @@ import "./admin-layout.css";
 export function AdminLayout() {
   const auth = useAuth();
   const { currentPage, environment, setEnvironment } = useAdminLayout();
+  // Admin bug-002: every screen carries its environment in the address, also after a link that has none.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const environmentName = auth.environment?.name;
+  useEffect(() => {
+    if (environmentName && searchParams.get(environmentParam) !== environmentName)
+      setSearchParams((params) => { params.set(environmentParam, environmentName); return params; }, { replace: true });
+  }, [environmentName, searchParams, setSearchParams]);
 
   return (
     <AdminEnvironmentContext.Provider value={environment}>
