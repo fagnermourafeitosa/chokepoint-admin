@@ -32,6 +32,19 @@ scenarios:
       date: 2026-11-28
       result: passed
       notes: "Before the removal, the publication of the delegation change failed with Check the selected subjects, the reviewed tools, the resource types, the rules and their bindings. After removing the 60 grants: Publish 61 changes succeeded, revision 186 has 6 grants, and the API log shows permission tuples reconciled with deleted=60 written=1."
+  - id: S3
+    title: Remove asks for confirmation before it changes the draft
+    criteria: [6]
+    steps:
+      - "In Manage tools, select Remove on a tool of No longer on the server, then Cancel."
+      - "Select Remove again, then Remove access in the dialog. Review & publish, then Publish."
+    expected:
+      - "The dialog Remove access names the agent, the tool and its server; Cancel keeps the tool in the group and leaves the draft without changes."
+      - "Remove access takes the tool out of the group and adds one change to the draft; the publication removes the grant."
+    last_run:
+      date: 2026-11-28
+      result: passed
+      notes: "One extra tool, ledger_check_00, granted and published (revision 190), then removed from Acme Billing by a new discovery. Cancel: the group kept ledger_check_00 and the draft stayed at No unpublished changes. Remove access: the group disappeared, 1 unpublished change; Publish 1 change gave revision 192 and the API log shows deleted=1 written=0."
 ---
 
 # Functional test: Grants of Removed Tools Are Hidden and Can Not Be Removed
