@@ -11,6 +11,8 @@ export const denyText: Record<ReasonLabel, string> = {
   tool_not_reviewed: 'The tool has not been reviewed (blocked before the PDP).',
   // Backend 099: a behavior drift response suspended the tool for the agent (Admin 060 decision 11).
   tool_suspended: 'The tool is suspended for this agent (blocked before the PDP).',
+  // Backend bug-001: the agent instance named other tools in its token (Admin bug-003).
+  outside_instance_tools: 'The agent is not authorized to call this tool.',
 };
 
 // Token exchange reasons (Admin 030 section 4, Admin 037).
@@ -52,6 +54,8 @@ export const stepLabel: Record<string, string> = {
   tool_review: 'Tool review',
   // Backend 099: the suspension check, recorded only when the tool is suspended.
   tool_suspension: 'Tool suspension',
+  // Backend bug-001: the tools that the agent instance named, recorded only when the check failed (Admin bug-003).
+  instance_tools: 'Tool authorization',
   delegation: 'Delegation',
   capability: 'Tool',
   resource: 'Resource',

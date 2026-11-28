@@ -3,7 +3,7 @@
 - **Specification ID**: bug-003
 - **Date**: 2026-11-28
 - **Slug**: investigate-text-of-outside-instance-tools
-- **Status**: In Progress
+- **Status**: Implemented
 - **Owner**: Investigate
 - **Related Specification**: [Backend bug-001 — The Tools Named in a Token Also Limit Its Calls](../../backend/specs/bug-001-2026-11-28-token-tool-list-on-calls.md)
 
@@ -37,7 +37,7 @@ The step `instance_tools` has no label, so the steps of the decision show "insta
 
 ## User Stories
 
-- [ ] 1. As a security reviewer, I want a call outside the tools of the agent instance to show why it was denied, in the words of the product.
+- [x] 1. As a security reviewer, I want a call outside the tools of the agent instance to show why it was denied, in the words of the product.
 
 ---
 
@@ -55,10 +55,10 @@ The Admin has no automated tests (AGENTS.md, Verification). Functional test file
 
 ## Acceptance Criteria
 
-- [ ] 1. A decision with `outside_instance_tools` shows "The agent is not authorized to call this tool." in the list and in the decision panel.
-- [ ] 2. Its steps show "Tool authorization" as failed and the later steps as not evaluated.
-- [ ] 3. `npm run check` and `npm run build` pass.
-- [ ] 4. Functional test: [bug-003-2026-11-28-investigate-text-of-outside-instance-tools.md](functional-tests/bug-003-2026-11-28-investigate-text-of-outside-instance-tools.md)
+- [x] 1. A decision with `outside_instance_tools` shows "The agent is not authorized to call this tool." in the list and in the decision panel. — Functional test S1.
+- [x] 2. Its steps show "Tool authorization" as failed and the later steps as not evaluated. — Functional test S1.
+- [x] 3. `npm run check` and `npm run build` pass. — Both run on this branch.
+- [x] 4. Functional test: [bug-003-2026-11-28-investigate-text-of-outside-instance-tools.md](functional-tests/bug-003-2026-11-28-investigate-text-of-outside-instance-tools.md) — S1 passed.
 
 ---
 
