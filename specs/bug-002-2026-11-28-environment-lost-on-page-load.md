@@ -3,7 +3,7 @@
 - **Specification ID**: bug-002
 - **Date**: 2026-11-28
 - **Slug**: environment-lost-on-page-load
-- **Status**: In Progress
+- **Status**: Waiting Approve
 - **Owner**: Admin shell (header and routing)
 - **Related Specification**: [059 — Slack Integration](059-2026-11-15-slack-integration.md)
 
@@ -35,8 +35,8 @@ The address of a screen carries its environment, so a page load, a refresh or a 
 
 ## User Stories
 
-- [ ] 1. As a workspace administrator, I want a refresh to keep my environment, so that I do not switch again after each load.
-- [ ] 2. As a workspace administrator, I want a link that I share to open the agent in its environment.
+- [x] 1. As a workspace administrator, I want a refresh to keep my environment, so that I do not switch again after each load.
+- [x] 2. As a workspace administrator, I want a link that I share to open the agent in its environment.
 
 ---
 
@@ -56,10 +56,11 @@ The Admin has no automated tests (AGENTS.md, Verification). Functional test file
 
 ## Acceptance Criteria
 
-- [ ] 1. A refresh keeps the environment.
-- [ ] 2. A link to an agent of Production opens it in Production.
-- [ ] 3. `npm run check` and `npm run build` pass.
-- [ ] 4. The step of the module `AGENTS.md` that says a page load opens Sandbox is updated.
+- [x] 1. A refresh keeps the environment. — Functional test S1 and S3.
+- [x] 2. A link to an agent of Production opens it in Production. — Functional test S2.
+- [x] 3. `npm run check` and `npm run build` pass. — Both run on this branch.
+- [x] 4. The step of the module `AGENTS.md` that says a page load opens Sandbox is updated. — Local Functional Test, step 5.
+- [x] 5. Functional test: [bug-002-2026-11-28-environment-lost-on-page-load.md](functional-tests/bug-002-2026-11-28-environment-lost-on-page-load.md) — S1, S2 and S3 passed.
 
 ---
 

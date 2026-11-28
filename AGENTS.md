@@ -174,7 +174,7 @@ Run functional tests by hand in the built-in browser, where the user can watch. 
 2. Open `http://acme.localhost:5174`: the Keycloak sign-in opens by itself. Sign in as `beatriz@acme.test`.
 3. Password: `admin_password` in `dev-infra/demo-instance/.local/credentials.json`. Do not print it in a reply.
 4. One-time code: run `dev-infra/demo-instance/totp.py`. It prints the seconds left; type the code at once.
-5. The Admin opens in Sandbox: switch to **Production**, where the Acme data is. A full page load opens Sandbox again.
+5. Switch to **Production**, where the Acme data is. The address keeps the environment (`?environment=production`), and a page load without it opens the last environment chosen in this browser.
 6. Restore the Acme data that a scenario changes (mode, review date, delegations, rules). To start again from zero: `reset.sh --yes`, `up.sh`, `populate.py`.
 
 For a change to harness login screens or settings (identity provider **Harness login**, the agent **Harness login** card, harness sessions), also run the coding harness test with the real Claude Code CLI: [`dev-infra/functional-tests/harness-cli.md`](../dev-infra/functional-tests/harness-cli.md).

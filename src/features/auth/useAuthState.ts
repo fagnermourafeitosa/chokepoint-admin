@@ -1,6 +1,7 @@
 import { usePendingChangesGuard } from "./pending/PendingChanges";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useSearchParams } from "react-router";
 import { httpClient, HttpError, setCSRFToken } from "../../api/http-client";
 import type {
   AuthState,
@@ -9,8 +10,23 @@ import type {
   EnvironmentRecord,
 } from "./AuthContext";
 
+// Admin bug-002: the environment of a screen is in its address (?environment=production), so a reload
+// and a shared link open it; without it, the last environment chosen in this browser for the person and
+// the workspace opens, then the Sandbox.
+export const environmentParam = "environment";
+const storedKey = (userId: string, tenantId: string) => `admin.environment:${userId}:${tenantId}`;
+function storedEnvironment(userId?: string, tenantId?: string) {
+  if (!userId || !tenantId) return undefined;
+  try { return window.localStorage.getItem(storedKey(userId, tenantId)) ?? undefined; } catch { return undefined; }
+}
+function storeEnvironment(userId: string | undefined, tenantId: string | undefined, name: string) {
+  if (!userId || !tenantId) return;
+  try { window.localStorage.setItem(storedKey(userId, tenantId), name); } catch { /* the address still carries it */ }
+}
+
 export function useAuthState(): AuthState {
   const client = useQueryClient();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { confirmSwitch } = usePendingChangesGuard();
   const [workspaceId, setWorkspaceId] = useState<string>();
   const [environmentId, setEnvironmentId] = useState<string>();
@@ -64,10 +80,14 @@ export function useAuthState(): AuthState {
       ),
     retry: false,
   });
-  // Admin 067: with no chosen environment, or one that is no longer listed, the Sandbox opens.
+  // Admin 067 and Admin bug-002: the environment of the address, else the chosen one, else the last one
+  // chosen in this browser, else the Sandbox.
+  const byName = (name?: string | null) => (name ? environments.data?.items.find((item) => item.name === name) : undefined);
   const environment =
+    byName(searchParams.get(environmentParam)) ??
     environments.data?.items.find((item) => item.id === environmentId) ??
-    environments.data?.items.find((item) => item.name === "sandbox");
+    byName(storedEnvironment(userId, workspace?.tenant_id)) ??
+    byName("sandbox");
   useEffect(() => {
     setCSRFToken(session.data?.csrf_token);
   }, [session.data]);
@@ -120,6 +140,8 @@ export function useAuthState(): AuthState {
     }
     setWorkspaceId(value.tenant_id);
     setEnvironmentId(id);
+    // The caller opens another screen; the address of the old environment must not win over this choice.
+    if (searchParams.has(environmentParam)) setSearchParams((params) => { params.delete(environmentParam); return params; }, { replace: true });
     return true;
   }
   function chooseEnvironment(id: string) {
@@ -127,6 +149,11 @@ export function useAuthState(): AuthState {
     if (!confirmSwitch("environment")) return;
     clearPrivate();
     setEnvironmentId(id);
+    const name = environments.data?.items.find((item) => item.id === id)?.name;
+    if (name) {
+      storeEnvironment(userId, workspace?.tenant_id, name);
+      setSearchParams((params) => { params.set(environmentParam, name); return params; }, { replace: true });
+    }
   }
   async function logout() {
     setSigningOut(true);
