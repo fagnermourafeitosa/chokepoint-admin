@@ -32,6 +32,9 @@ export type Directory = { subjects: Subject[]; truncated: boolean };
 export type Catalog = {
   servers: CatalogServer[];
   tools: CatalogTool[];
+  // Admin bug-001: the tools still on their server that are not reviewed or not selected, such as a tool
+  // that changed and waits for review. Their grants are not grants of removed tools.
+  pending: Set<string>;
   bindings: (serverId: string, tool: string) => CatalogBinding[];
   idps: CatalogIdp[];
   // undefined while the directory of the identity provider loads.
@@ -44,6 +47,11 @@ export const resourceId = (serverId: string, kind: string, value: string) => `${
 export const serverName = (catalog: Catalog, id: string) => catalog.servers.find(s => s.id === id)?.name ?? id;
 export const idpName = (catalog: Catalog, id: string) => catalog.idps.find(i => i.id === id)?.name ?? id;
 export const findTool = (catalog: Catalog, serverId: string, tool: string) => catalog.tools.find(t => t.serverId === serverId && t.tool === tool);
+
+// Admin bug-001: the grants of tools that are no longer on their server. The graph does not show them, and
+// the publication refuses a document that keeps them, so Manage tools lists them to be removed.
+export const removedToolGrants = (doc: Doc, catalog: Catalog) =>
+  doc.capabilities.filter(c => !findTool(catalog, c.serverId, c.tool) && !catalog.pending.has(c.id));
 export const subjectName = (catalog: Catalog, issuer: string, subject: string) => catalog.directory(issuer)?.subjects.find(x => x.subject === subject)?.name ?? subject;
 // Directory subjects of one identity provider and kinds.
 export const idpSubjects = (catalog: Catalog, issuer: string, kinds: SubjectKind[]) => (catalog.directory(issuer)?.subjects ?? []).filter(x => kinds.includes(x.kind));

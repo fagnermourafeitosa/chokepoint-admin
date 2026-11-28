@@ -3,7 +3,7 @@
 - **Specification ID**: bug-001
 - **Date**: 2026-11-28
 - **Slug**: grants-of-removed-tools
-- **Status**: In Progress
+- **Status**: Waiting Approve
 - **Owner**: Access (permission editor)
 - **Related Specification**: [057 — Tool Review History](057-2026-11-15-tool-review-history.md)
 
@@ -39,9 +39,9 @@ The permission editor shows the grants of removed tools and lets the administrat
 
 ## User Stories
 
-- [ ] 1. As a workspace administrator, I want to see the grants of tools that the server no longer offers, so that I know what the agent keeps.
-- [ ] 2. As a workspace administrator, I want to remove those grants, so that a returning tool starts from nothing when I choose.
-- [ ] 3. As a workspace administrator, I want the tool counter to match the tools that I see.
+- [x] 1. As a workspace administrator, I want to see the grants of tools that the server no longer offers, so that I know what the agent keeps.
+- [x] 2. As a workspace administrator, I want to remove those grants, so that a returning tool starts from nothing when I choose.
+- [x] 3. As a workspace administrator, I want the tool counter to match the tools that I see.
 
 ---
 
@@ -61,10 +61,11 @@ The Admin has no automated tests (AGENTS.md, Verification). Functional test file
 
 ## Acceptance Criteria
 
-- [ ] 1. The grants of a removed tool are listed in the permission editor.
-- [ ] 2. The administrator removes them and publishes; the document no longer has them.
-- [ ] 3. The tool counter counts only the tools that the editor shows.
-- [ ] 4. `npm run check` and `npm run build` pass.
+- [x] 1. The grants of a removed tool are listed in the permission editor. — Functional test S1.
+- [x] 2. The administrator removes them and publishes; the document no longer has them. — Functional test S2.
+- [x] 3. The tool counter counts only the tools that the editor shows. — Functional test S1; the graph uses the same rule.
+- [x] 4. `npm run check` and `npm run build` pass. — Both run on this branch.
+- [x] 5. Functional test: [bug-001-2026-11-28-grants-of-removed-tools.md](functional-tests/bug-001-2026-11-28-grants-of-removed-tools.md) — S1 and S2 passed.
 
 ---
 

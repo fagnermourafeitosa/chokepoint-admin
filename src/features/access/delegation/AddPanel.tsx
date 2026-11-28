@@ -1,7 +1,8 @@
 // Admin 048: the Expires select with help that says what happens.
 import { useState } from 'react';
+import { Trash2 } from 'lucide-react';
 import { SelectMenu } from '../../../components/ui/dropdown/SelectMenu';
-import { capabilityId, delegationId, idpName, idpSubjects, serverName, type Doc, type SubjectKind } from './model';
+import { capabilityId, delegationId, idpName, idpSubjects, removedToolGrants, serverName, withoutCapability, type Doc, type SubjectKind } from './model';
 import { useCatalog } from './catalog';
 import { SubjectList } from './IdpPanel';
 import { IncludesField } from './Fields';
@@ -45,10 +46,14 @@ function AddTool({ doc, onChange, onDone }: Omit<Props, 'what' | 'agentName'>) {
     const added = catalog.tools.filter(t => picked.includes(capabilityId(t.serverId, t.tool))).map(t => ({ id: capabilityId(t.serverId, t.tool), serverId: t.serverId, tool: t.tool, expiresAt: expires || undefined, mapping: t.mapping, conditions: [] }));
     onChange({ ...doc, capabilities: [...doc.capabilities, ...added] }); onDone();
   }
-  if (!catalog.tools.length) return <p className="cp-admin-muted">No reviewed tools yet. Connect an MCP server and review its tools in Integrations.</p>;
+  // Admin bug-001: grants of tools that are no longer on their server, listed so that they can be removed.
+  const removed = removedToolGrants(doc, catalog);
+  const removedGroup = removed.length ? <div className="relation-field"><span>No longer on the server</span><ul className="relation-pick">{removed.map(c => <li key={c.id} className="relation-pick-row"><span>{c.tool}<small>{serverName(catalog, c.serverId)} · the server no longer offers this tool</small></span><button type="button" className="cp-admin-button cp-admin-button--danger-soft cp-admin-button--small" onClick={() => onChange(withoutCapability(doc, c.id).doc)}><Trash2 size={14} aria-hidden="true" />Remove</button></li>)}</ul></div> : null;
+  if (!catalog.tools.length) return <>{removedGroup}<p className="cp-admin-muted">No reviewed tools yet. Connect an MCP server and review its tools in Integrations.</p></>;
   // Admin 054 item 16: Expires first, as in the panel of a tool, then the tools to add.
   return <><ExpiresField value={expires || undefined} onChange={v => setExpires(v ?? '')} never="The agent can call these tools until you remove them." ends="After this day (UTC), the agent can no longer call these tools. Its calls are denied." />
     {catalog.servers.map(s => <div key={s.id} className="relation-field"><span>{s.name} · reviewed tools</span><ul className="relation-pick">{catalog.tools.filter(t => t.serverId === s.id).map(t => { const id = capabilityId(t.serverId, t.tool); return <li key={id}><label><input type="checkbox" disabled={granted.has(id)} checked={granted.has(id) || picked.includes(id)} onChange={e => setPicked(p => e.target.checked ? [...p, id] : p.filter(x => x !== id))} /><span>{t.tool}<small>{granted.has(id) ? 'Already granted' : t.mapping ? `Resource: ${t.mapping.kind}` : 'No resource mapping'}</small></span></label></li>; })}</ul></div>)}
+    {removedGroup}
     <button type="button" className="cp-admin-button cp-admin-button--small" disabled={!picked.length} onClick={add}>Add {picked.length || ''} to draft</button></>;
 }
 
