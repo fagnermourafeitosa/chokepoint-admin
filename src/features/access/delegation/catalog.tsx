@@ -7,7 +7,7 @@ import { toolArguments } from '../../mcp/tool-arguments';
 import { identityApi, type DirectoryUser } from '../../identity/api';
 import { sourceApi, type Source } from '../../sources/api';
 import { resourceTypesApi } from './api';
-import type { Catalog, CatalogBinding, CatalogTool, Directory, Subject } from './model';
+import { capabilityId, type Catalog, type CatalogBinding, type CatalogTool, type Directory, type Subject } from './model';
 
 // Exhaust each scoped catalog rather than silently omitting records after page one.
 async function pages<T>(load: (offset: number) => Promise<{ items: T[]; next_offset: number | null }>) {
@@ -42,7 +42,10 @@ async function loadCatalog(scope: EnvironmentScope, signal: AbortSignal) {
     return { serverId: s.id, tool: t.name, args, schema, mapping: resource ? { pointer: resource.argument ? `/${resource.argument}` : '', kind: resource.type } : undefined };
   }));
   const bindings = approvedBindings(sources.items);
+  // Admin bug-001: tools still on their server but not managed, so their grants are not grants of removed tools.
+  const pending = servers.flatMap(s => s.tools.filter(t => t.change !== 'removed' && !managed(s).includes(t)).map(t => capabilityId(s.id, t.name)));
   return {
+    pending,
     servers: withTools.map(s => ({ id: s.id, name: s.name })),
     tools, bindings, idps: identities.map(i => ({ id: i.id, name: i.name, enabled: i.enabled, provider: i.provider, groups: !!providers.find(p => p.provider === i.provider)?.groups || i.provider === 'oidc', harnessLogin: !!i.login?.enabled, eligibility: i.eligibility })),
   };
@@ -96,7 +99,7 @@ export function CatalogProvider({ scope, issuers, children }: { scope: Environme
     const data = query.data;
     return {
       scope,
-      catalog: { servers: data?.servers ?? [], tools: data?.tools ?? [], idps: data?.idps ?? [], bindings: (serverId, tool) => data?.bindings[`${serverId}/${tool}`] ?? [], directory: id => byIssuer.get(id)?.data },
+      catalog: { servers: data?.servers ?? [], tools: data?.tools ?? [], pending: new Set(data?.pending ?? []), idps: data?.idps ?? [], bindings: (serverId, tool) => data?.bindings[`${serverId}/${tool}`] ?? [], directory: id => byIssuer.get(id)?.data },
       loading: query.isPending, error: query.isError, retry: () => void query.refetch(),
       request,
       directoryFailed: id => !!byIssuer.get(id)?.isError,

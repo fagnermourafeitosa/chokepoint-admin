@@ -1,4 +1,4 @@
-import { idpName, idpSubjects, type Catalog, type Doc } from './model';
+import { idpName, idpSubjects, removedToolGrants, type Catalog, type Doc } from './model';
 
 export type Adding = 'delegator' | 'tool' | 'resource';
 export type GroupKind = 'tools' | 'resources';
@@ -31,8 +31,10 @@ export function delegationLayout(agentName: string, doc: Doc, catalog: Catalog, 
   // Servers and tools: a server with many tools becomes one group node.
   let y = top + 22;
   const toolOf = new Map<string, LayoutNode>();
+  // Admin bug-001: a grant of a removed tool is not a tool of the graph; Manage tools lists it to be removed.
+  const removed = new Set(removedToolGrants(doc, catalog).map(c => c.id));
   const toolGroups = servers.map(server => {
-    const caps = doc.capabilities.filter(c => c.serverId === server.id);
+    const caps = doc.capabilities.filter(c => c.serverId === server.id && !removed.has(c.id));
     const tools: LayoutNode[] = caps.length > groupAt
       ? [groupNode('tools', 'tools', server.id, `${caps.length} tools`, `${server.name} · open to list`, caps.length, y)]
       : caps.map(c => ({ key: c.id, select: { type: 'capability', id: c.id }, column: 'tools', x: colX.tools, y: y + caps.indexOf(c) * rowGap, title: c.tool, subtitle: c.mapping ? `Resource: ${c.mapping.kind}` : 'No resource mapping' }));
