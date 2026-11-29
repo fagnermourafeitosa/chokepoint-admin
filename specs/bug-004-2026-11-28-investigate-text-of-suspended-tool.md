@@ -3,7 +3,7 @@
 - **Specification ID**: bug-004
 - **Date**: 2026-11-28
 - **Slug**: investigate-text-of-suspended-tool
-- **Status**: Proposed
+- **Status**: Not Implemented
 - **Owner**: Investigate
 - **Related Specification**: [Backend 110 — Suspension and Tool Listing Decided by the PDP](../../backend/specs/110-2026-11-28-suspension-and-tool-listing-in-the-pdp.md), [bug-003 — Investigate Has No Text for a Tool Outside the Instance Tools](bug-003-2026-11-28-investigate-text-of-outside-instance-tools.md)
 
