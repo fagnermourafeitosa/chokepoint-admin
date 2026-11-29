@@ -169,4 +169,4 @@ Hooks live apart from JSX, one file per concern.
 | bug-001 | [Grants of Removed Tools Are Hidden and Can Not Be Removed](specs/bug-001-2026-11-28-grants-of-removed-tools.md) | Implemented |
 | bug-002 | [The Selected Environment Is Lost on a Page Load](specs/bug-002-2026-11-28-environment-lost-on-page-load.md) | Implemented |
 | bug-003 | [Investigate Has No Text for a Tool Outside the Instance Tools](specs/bug-003-2026-11-28-investigate-text-of-outside-instance-tools.md) | Implemented |
-| bug-004 | [Investigate Says a Suspended Tool Is Blocked Before the PDP](specs/bug-004-2026-11-28-investigate-text-of-suspended-tool.md) | Not Implemented |
+| bug-004 | [Investigate Says a Suspended Tool Is Blocked Before the PDP](specs/bug-004-2026-11-28-investigate-text-of-suspended-tool.md) | In Progress |
