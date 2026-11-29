@@ -10,7 +10,7 @@ export const denyText: Record<ReasonLabel, string> = {
   reach_limit: 'A limit of this agent · server · tool was reached.',
   tool_not_reviewed: 'The tool has not been reviewed (blocked before the PDP).',
   // Backend 099: a behavior drift response suspended the tool for the agent (Admin 060 decision 11).
-  tool_suspended: 'The tool is suspended for this agent (blocked before the PDP).',
+  tool_suspended: 'The tool is suspended for this agent.',
   // Backend bug-001: the agent instance named other tools in its token (Admin bug-003).
   outside_instance_tools: 'The agent is not authorized to call this tool.',
 };

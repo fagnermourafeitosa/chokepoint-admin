@@ -16,9 +16,9 @@ scenarios:
     expected:
       - "The list and the decision panel show The tool is suspended for this agent., without a parenthesis."
     last_run:
-      date:
-      result: not_run
-      notes: ""
+      date: 2026-11-28
+      result: passed
+      notes: "Decision 33259 (reference mbic-jmga, Enforce), with this branch on the demo Admin: the list and the panel show The tool is suspended for this agent., with no parenthesis; the path shows Tool suspension Failed, Delegation, MCP tool and Rules Not evaluated, Tool call Failed. The text of tool_not_reviewed is unchanged."
 ---
 
 # Functional test: Investigate Says a Suspended Tool Is Blocked Before the PDP

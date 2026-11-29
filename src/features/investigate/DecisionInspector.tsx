@@ -28,7 +28,9 @@ const noIssuers: string[] = [];
 
 
 
-// Steps recorded by the PEP before the PDP decision (Backend 034, Backend 099).
+// Steps that show only when they did not pass: the checks of the PEP before
+// the PDP decision (Backend 034) and the suspension, which the evidence holds
+// only when it failed (Backend 110, Admin bug-004).
 const preDecisionStep = new Set(['identity', 'tool_review', 'tool_suspension']);
 
 // accessPath opens the agent editor of Admin 026 at the place of the fix. It
@@ -100,7 +102,7 @@ function Help({ text, label }: { text: string; label: string }) {
 function InspectorBody({ scope, detail, state, onBack }: { scope: EnvironmentScope; detail: DecisionDetail; state: State; onBack: () => void }) {
   const [history, setHistory] = useState(false);
   const d = detail.decision;
-  // The checks before the PDP (identity, tool review) show only when they did not pass.
+  // The checks of preDecisionStep show only when they did not pass.
   const steps = [...(d.evidence?.steps || [])]
     .filter((s) => !preDecisionStep.has(s.key) || s.state !== 'passed')
     .sort((a, b) => a.order - b.order);

@@ -3,7 +3,7 @@
 - **Specification ID**: bug-004
 - **Date**: 2026-11-28
 - **Slug**: investigate-text-of-suspended-tool
-- **Status**: In Progress
+- **Status**: Implemented
 - **Owner**: Investigate
 - **Related Specification**: [Backend 110 — Suspension and Tool Listing Decided by the PDP](../../backend/specs/110-2026-11-28-suspension-and-tool-listing-in-the-pdp.md), [bug-003 — Investigate Has No Text for a Tool Outside the Instance Tools](bug-003-2026-11-28-investigate-text-of-outside-instance-tools.md)
 
@@ -32,7 +32,7 @@ Investigate shows `tool_suspended` as "The tool is suspended for this agent (blo
 
 ## User Stories
 
-- [ ] 1. As a security reviewer, I want the reason of a suspended tool to say what happened without naming a check order that is no longer true.
+- [x] 1. As a security reviewer, I want the reason of a suspended tool to say what happened without naming a check order that is no longer true.
 
 ---
 
@@ -50,9 +50,9 @@ The Admin has no automated tests (AGENTS.md, Verification). Functional test file
 
 ## Acceptance Criteria
 
-- [ ] 1. A decision with `tool_suspended` shows "The tool is suspended for this agent." in the list and in the decision panel.
-- [ ] 2. `npm run check` and `npm run build` pass.
-- [ ] 3. Functional test: [bug-004-2026-11-28-investigate-text-of-suspended-tool.md](functional-tests/bug-004-2026-11-28-investigate-text-of-suspended-tool.md)
+- [x] 1. A decision with `tool_suspended` shows "The tool is suspended for this agent." in the list and in the decision panel. — Functional test S1.
+- [x] 2. `npm run check` and `npm run build` pass. — Both run on this branch.
+- [x] 3. Functional test: [bug-004-2026-11-28-investigate-text-of-suspended-tool.md](functional-tests/bug-004-2026-11-28-investigate-text-of-suspended-tool.md) — S1 passed.
 
 ---
 
