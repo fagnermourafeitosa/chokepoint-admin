@@ -21,7 +21,7 @@ export function HarnessLoginSection({ provider, value, stored, groupsCapable, on
   const redirect = stored?.redirect_uri ?? '';
   const keepsSecret = !!stored?.has_secret && stored.client_id === value.client_id && !changingSecret;
   return <div className="identity-form-section">
-    <div className="identity-section-heading"><h2>Harness login <Help text="People log in from a coding harness (Claude Code, Codex and similar) through this identity provider. Xokepoint is an OIDC client here: it sends the person to the provider, reads who they are and their groups, then asks for their consent." /></h2>
+    <div className="identity-section-heading"><h2>Harness login <Help text="People log in from a coding harness (Claude Code, Codex and similar) through this identity provider. The platform is an OIDC client here: it sends the person to the provider, reads who they are and their groups, then asks for their consent." /></h2>
       <p>Let people log in from a coding harness through this provider.</p></div>
     <div className="identity-form-fields">
       {!groupsCapable ? <p className="cp-admin-notice" role="status"><TriangleAlert size={16} aria-hidden="true" />This provider can not list groups yet, so harness login is not available for it.</p> : <>
@@ -38,7 +38,7 @@ export function HarnessLoginSection({ provider, value, stored, groupsCapable, on
             : <input className="cp-admin-input" type="password" autoComplete="new-password" required={value.enabled} maxLength={4096} value={value.client_secret ?? ''} onChange={e => onChange({ ...value, client_secret: e.target.value })} />}
             <small>Stored encrypted. Existing secrets cannot be displayed.</small></label>
         </div>}
-        <p className="cp-admin-muted">At each login, Xokepoint reads the groups of the person from the directory, with the {google ? 'service account' : provider === 'entra' ? 'app' : okta ? 'API Services app' : 'directory client'} above. {provider === 'entra' ? 'It needs GroupMember.Read.All with admin consent (step 3).' : okta ? 'It needs okta.groups.read (step 3).' : google ? 'It needs the read-only groups scope of the Directory API (https://www.googleapis.com/auth/admin.directory.group.readonly).' : 'It needs permission to read groups (realm-management roles query-groups and view-users).'} Check connection tells you when it is missing.</p>
+        <p className="cp-admin-muted">At each login, and at a harness refresh when the last read is older than one hour, the platform reads the groups of the person from the directory, with the {google ? 'service account' : provider === 'entra' ? 'app' : okta ? 'API Services app' : 'directory client'} above. {provider === 'entra' ? 'It needs GroupMember.Read.All with admin consent (step 3).' : okta ? 'It needs okta.groups.read (step 3).' : google ? 'It needs the read-only groups scope of the Directory API (https://www.googleapis.com/auth/admin.directory.group.readonly).' : 'It needs permission to read groups (realm-management roles query-groups and view-users).'} If the directory does not answer at a refresh, the refresh is refused and the consent stays. Check connection tells you when the permission is missing.</p>
       </>}
     </div>
   </div>;

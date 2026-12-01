@@ -35,7 +35,7 @@ function GroupPicker({ issuer, chosen, onChange, disabled }: { issuer: string; c
       : page.isPending ? <p role="status" className="cp-admin-muted">Loading the groups of {name}…</p>
         : listed.length ? <div className="harness-groups">{listed.map(g => <label key={g.id} data-on="false" title={g.path}><input type="checkbox" checked={false} disabled={disabled} onChange={() => toggle(g, true)} />{g.name}</label>)}</div>
           : <p className="cp-admin-muted">{query ? 'No match.' : 'No other group.'}</p>}
-    <small className="cp-admin-muted">Groups of the {name} directory. Membership is read at each login.</small>
+    <small className="cp-admin-muted">Groups of the {name} directory. Membership is read at each login, and again at a harness refresh after one hour.</small>
   </div>;
 }
 
@@ -106,7 +106,7 @@ export function HarnessAccess({ doc, scope, agentName, onChange }: { doc: Doc; s
           {consent.defaultDays > consent.maxDays ? <p role="alert" className="cp-admin-notice" data-tone="danger">Consent lasts must be at most the maximum.</p> : null}
           <p className="resource-warning"><TriangleAlert size={14} aria-hidden="true" />{generic
             ? `A change in ${name} applies at the next login: a harness session of this connection lasts at most 24 hours. To cut access now, block the person.`
-            : `Removing someone from a group in ${name} does not cut access at once. It ends after 24 hours without use or when the consent ends. To cut access now, block the person.`}</p>
+            : `${name} is read again at a harness refresh when the groups of the person were last read more than one hour ago. A person removed from every group above then loses the consent and their machines. To cut access now, block the person.`}</p>
         </> : null}
       </>}
     <div className="relation-field"><span className="relation-label">Blocked · {blocked.length}{tip('A blocked person can not use this agent, whatever their groups or consent. Blocking revokes their machines at once when you publish.')}</span>
