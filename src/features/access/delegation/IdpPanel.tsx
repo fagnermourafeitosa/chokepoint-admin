@@ -12,8 +12,11 @@ import { HarnessAccess } from './HarnessAccess';
 const sectionPage = 10;
 const kindLabel: Record<SubjectKind, string> = { person: 'People', service: 'Services' };
 
+const blockedTip = 'Blocked on this agent. Unblock them in Harness login to let them delegate.';
+
 // Who can delegate: one list with a People and a Services section. Checked subjects can delegate; Select all checks everyone listed now.
-export function SubjectList({ issuer, kinds, chosen, onSet }: { issuer: string; kinds: SubjectKind[]; chosen: Set<string>; onSet: (subjects: Subject[], on: boolean) => void }) {
+// A person blocked on the agent stays listed, disabled, and the counts and Select all leave them out (Admin bug-006).
+export function SubjectList({ issuer, kinds, chosen, blocked, onSet }: { issuer: string; kinds: SubjectKind[]; chosen: Set<string>; blocked: Set<string>; onSet: (subjects: Subject[], on: boolean) => void }) {
   const { catalog, request, directoryFailed } = useCatalog();
   const [query, setQuery] = useState('');
   const [shown, setShown] = useState<Record<SubjectKind, number>>({ person: sectionPage, service: sectionPage });
@@ -24,18 +27,24 @@ export function SubjectList({ issuer, kinds, chosen, onSet }: { issuer: string; 
   if (!directory) return <p role="status" className="cp-admin-muted">Loading the directory of {idpName(catalog, issuer)}…</p>;
   const all = idpSubjects(catalog, issuer, kinds);
   const q = query.trim().toLowerCase();
-  const picked = all.filter(x => chosen.has(x.subject)).length;
-  return <div className="relation-field"><span>Who can delegate · {picked} of {all.length}</span>
+  const open = all.filter(x => !blocked.has(x.subject));
+  const picked = open.filter(x => chosen.has(x.subject)).length;
+  return <div className="relation-field"><span>Who can delegate · {picked} of {open.length}</span>
     <label className="group-search"><Search size={15} aria-hidden="true" /><input className="cp-admin-input" type="search" placeholder={`Search ${all.length} in ${idpName(catalog, issuer)}…`} value={query} onChange={e => { setQuery(e.target.value); setShown({ person: sectionPage, service: sectionPage }); }} aria-label="Search subjects" /></label>
     {directory.truncated ? <p className="cp-admin-muted">The provider lists only some services. Select all checks the services listed here.</p> : null}
     <div className="relation-pick">{kinds.map(k => {
       const section = all.filter(x => x.kind === k);
+      const selectable = section.filter(x => !blocked.has(x.subject));
       const found = (q ? section.filter(x => `${x.name} ${x.subject}`.toLowerCase().includes(q)) : section).sort((x, y) => Number(chosen.has(y.subject)) - Number(chosen.has(x.subject)));
-      const allOn = section.length > 0 && section.every(x => chosen.has(x.subject));
+      const allOn = selectable.length > 0 && selectable.every(x => chosen.has(x.subject));
       return <section key={k} className="relation-pick-section">
-        <h5>{kindLabel[k]} <span>{section.filter(x => chosen.has(x.subject)).length} of {section.length}</span>
-          {section.length ? <button type="button" className="rule-switch" onClick={() => onSet(section, !allOn)}>{allOn ? 'Clear' : `Select all ${section.length}`}</button> : null}</h5>
-        {found.length ? <ul>{found.slice(0, shown[k]).map(x => <li key={x.subject}><label><input type="checkbox" checked={chosen.has(x.subject)} onChange={e => onSet([x], e.target.checked)} /><span>{x.name}<small>{x.subject}</small></span></label></li>)}</ul> : <p className="cp-admin-muted">{section.length ? 'No match.' : 'None in this directory.'}</p>}
+        <h5>{kindLabel[k]} <span>{selectable.filter(x => chosen.has(x.subject)).length} of {selectable.length}</span>
+          {selectable.length ? <button type="button" className="rule-switch" onClick={() => onSet(selectable, !allOn)}>{allOn ? 'Clear' : `Select all ${selectable.length}`}</button> : null}</h5>
+        {found.length ? <ul>{found.slice(0, shown[k]).map(x => {
+          const off = blocked.has(x.subject);
+          return <li key={x.subject}><label data-blocked={off || undefined}><input type="checkbox" checked={!off && chosen.has(x.subject)} disabled={off} onChange={e => onSet([x], e.target.checked)} /><span>{x.name}<small>{x.subject}</small></span>
+            {off ? <span className="mcp-badge" data-tone="danger" title={blockedTip}>Blocked</span> : null}</label></li>;
+        })}</ul> : <p className="cp-admin-muted">{section.length ? 'No match.' : 'None in this directory.'}</p>}
         {found.length > shown[k] ? <button type="button" className="rule-switch" onClick={() => setShown(v => ({ ...v, [k]: v[k] + sectionPage * 3 }))}>Show more ({found.length - shown[k]})</button> : null}
       </section>;
     })}</div>
@@ -62,6 +71,7 @@ export function IdpPanel({ doc, issuer, agentName, onChange, onClose }: { doc: D
   const name = idpName(catalog, issuer);
   const set = (patch: Partial<IdpScope>) => onChange({ ...doc, scopes: doc.scopes.map(s => (s.issuer === issuer ? { ...s, ...patch } : s)) });
   const chosen = new Set(doc.delegations.filter(d => d.issuer === issuer).map(d => d.subject));
+  const blocked = new Set(doc.blocked.filter(b => b.issuer === issuer).map(b => b.subject));
   const setSubjects = (subjects: Subject[], on: boolean) => {
     const keys = new Set(subjects.map(x => x.subject));
     const rest = doc.delegations.filter(d => !(d.issuer === issuer && keys.has(d.subject)));
@@ -72,7 +82,7 @@ export function IdpPanel({ doc, issuer, agentName, onChange, onClose }: { doc: D
     {/* Admin 054 item 18: Expires first, as in the panel of a tool. */}
     <ExpiresField value={scope.expiresAt} onChange={v => set({ expiresAt: v })} never={`Subjects from ${name} can delegate to ${agentName} until you remove ${name}.`} ends={`After this day (UTC), nobody from ${name} can delegate to ${agentName}. Calls on their behalf are denied.`} />
     <IncludesField value={scope.kinds} onChange={kinds => onChange({ ...doc, scopes: doc.scopes.map(s => (s.issuer === issuer ? { ...s, kinds } : s)), delegations: doc.delegations.filter(d => d.issuer !== issuer || kinds.includes(d.kind)) })} />
-    <SubjectList issuer={issuer} kinds={scope.kinds} chosen={chosen} onSet={setSubjects} />
+    <SubjectList issuer={issuer} kinds={scope.kinds} chosen={chosen} blocked={blocked} onSet={setSubjects} />
     <ConsentRecord scope={scope} agentName={agentName} onConfirm={confirmed => set({ confirmed })} />
     <HarnessAccess doc={doc} scope={scope} agentName={agentName} onChange={onChange} />
     <footer><button type="button" className="cp-admin-button cp-admin-button--danger-soft cp-admin-button--small" onClick={() => { onChange({ ...doc, scopes: doc.scopes.filter(s => s.issuer !== issuer), delegations: doc.delegations.filter(d => d.issuer !== issuer), blocked: doc.blocked.filter(b => b.issuer !== issuer) }); onClose(); }}><Trash2 size={14} aria-hidden="true" />Remove {name}</button></footer>

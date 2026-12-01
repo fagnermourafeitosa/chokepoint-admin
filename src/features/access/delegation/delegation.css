@@ -69,6 +69,10 @@
 .relation-pick { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; max-height: 220px; overflow: auto; border: 1px solid var(--cp-admin-color-border); border-radius: var(--cp-admin-radius-control); }
 .relation-pick label { display: flex; align-items: center; gap: var(--cp-admin-space-2); padding: 6px var(--cp-admin-space-3); cursor: pointer; font-size: var(--cp-admin-type-small); }
 .relation-pick label:hover { background: var(--cp-admin-color-hover); }
+/* Admin bug-006: a person blocked on the agent stays listed, disabled, with the Blocked badge at the end. */
+.relation-pick label[data-blocked] { cursor: not-allowed; color: var(--cp-admin-color-text-muted); }
+.relation-pick label[data-blocked]:hover { background: none; }
+.relation-pick label[data-blocked] .mcp-badge { display: inline-flex; margin-inline-start: auto; }
 /* Admin bug-001: a grant of a removed tool, with its Remove action at the right. */
 .relation-pick .relation-pick-row { display: flex; align-items: center; justify-content: space-between; gap: var(--cp-admin-space-2); padding: 6px var(--cp-admin-space-3); font-size: var(--cp-admin-type-small); }
 .relation-pick span, .relation-consent span { display: grid; gap: 2px; }
