@@ -1,0 +1,2 @@
+/* bug-005 prototype: the outline of each new text in the real screens. */
+html[data-bug005="on"] .bug005-new{outline:1px dashed var(--cp-admin-color-warning-border, #b7791f);outline-offset:2px}
