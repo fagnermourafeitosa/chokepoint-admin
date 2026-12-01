@@ -1,0 +1,4 @@
+/* bug-006 prototype: a blocked person in Who can delegate. */
+html[data-bug006="on"] .relation-pick label.bug006-blocked{cursor:not-allowed;color:var(--cp-admin-color-text-muted)}
+html[data-bug006="on"] .relation-pick label.bug006-blocked:hover{background:none}
+html[data-bug006="on"] .bug006-chip{margin-inline-start:auto}
