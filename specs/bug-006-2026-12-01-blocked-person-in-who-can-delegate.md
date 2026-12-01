@@ -3,7 +3,7 @@
 - **Specification ID**: bug-006
 - **Date**: 2026-12-01
 - **Slug**: blocked-person-in-who-can-delegate
-- **Status**: Not Implemented
+- **Status**: In Progress
 - **Owner**: Access (identity provider side panel of an agent)
 - **Visual reference**: [prototype folder](prototypes/bug-006-2026-12-01-blocked-person-in-who-can-delegate/), page `/prototype/blocked-delegate`: an overlay on the real side panel with the demo data, until the next full page load. Path: Access, refunds-assistant, the Acme Identity node.
 - **Related Specification**: [Admin 036 — Interactive Harness Access](036-2026-11-03-interactive-harness-access.md), [Admin 048 — Relation Side Panel](048-2026-11-06-relation-side-panel.md), [Backend 045 — Interactive Agent Login](../../backend/specs/045-2026-11-03-interactive-agent-login.md)
