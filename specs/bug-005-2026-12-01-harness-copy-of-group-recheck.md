@@ -3,7 +3,7 @@
 - **Specification ID**: bug-005
 - **Date**: 2026-12-01
 - **Slug**: harness-copy-of-group-recheck
-- **Status**: Not Implemented
+- **Status**: In Progress
 - **Owner**: Access (agent Harness login card), Identity providers (Harness login section), Investigate
 - **Visual reference**: [prototype folder](prototypes/bug-005-2026-12-01-harness-copy-of-group-recheck/), page `/prototype/harness-copy`: it shows the new texts, outlined, on the real screens with the demo data, from Overview, until the next full page load. Paths: Access, refunds-assistant, the Acme Identity node, Harness login; Access, Integrations, Identity providers, Edit Acme Identity, Harness login; Investigate, Token exchanges, Reason Person not in an allowed group or Groups could not be read, View; Overview, Inbox, Type Token exchange denied.
 - **Related Specification**: [Backend 114 — Group Eligibility Re-checked at the Harness Refresh](../../backend/specs/114-2026-11-30-group-eligibility-recheck-at-refresh.md), [Admin 036 — Interactive Harness Access](036-2026-11-03-interactive-harness-access.md), [Admin 065 — Generic OIDC Connection](065-2026-11-25-generic-oidc-connection.md)
