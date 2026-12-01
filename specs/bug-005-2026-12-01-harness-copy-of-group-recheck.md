@@ -3,7 +3,7 @@
 - **Specification ID**: bug-005
 - **Date**: 2026-12-01
 - **Slug**: harness-copy-of-group-recheck
-- **Status**: In Progress
+- **Status**: Implemented
 - **Owner**: Access (agent Harness login card), Identity providers (Harness login section), Investigate
 - **Visual reference**: [prototype folder](prototypes/bug-005-2026-12-01-harness-copy-of-group-recheck/), page `/prototype/harness-copy`: it shows the new texts, outlined, on the real screens with the demo data, from Overview, until the next full page load. Paths: Access, refunds-assistant, the Acme Identity node, Harness login; Access, Integrations, Identity providers, Edit Acme Identity, Harness login; Investigate, Token exchanges, Reason Person not in an allowed group or Groups could not be read, View; Overview, Inbox, Type Token exchange denied.
 - **Related Specification**: [Backend 114 — Group Eligibility Re-checked at the Harness Refresh](../../backend/specs/114-2026-11-30-group-eligibility-recheck-at-refresh.md), [Admin 036 — Interactive Harness Access](036-2026-11-03-interactive-harness-access.md), [Admin 065 — Generic OIDC Connection](065-2026-11-25-generic-oidc-connection.md)
@@ -52,9 +52,9 @@ Its text starts with "Harness login:", and What the client got says "A refused p
 
 ## User Stories
 
-- [ ] 1. As a workspace administrator, I want the Harness login card to say when a group removal takes effect, so that I know when to block a person instead.
-- [ ] 2. As a workspace administrator, I want the identity provider Harness login section to say when the directory is read and what a directory failure does, so that I grant the directory client the right permission and know why a harness stops.
-- [ ] 3. As a security reviewer, I want a refresh refused by a directory failure to have its own words in Investigate and the Inbox, so that I tell it apart from a person who left the groups.
+- [x] 1. As a workspace administrator, I want the Harness login card to say when a group removal takes effect, so that I know when to block a person instead.
+- [x] 2. As a workspace administrator, I want the identity provider Harness login section to say when the directory is read and what a directory failure does, so that I grant the directory client the right permission and know why a harness stops.
+- [x] 3. As a security reviewer, I want a refresh refused by a directory failure to have its own words in Investigate and the Inbox, so that I tell it apart from a person who left the groups.
 
 ---
 
@@ -74,12 +74,12 @@ The Admin has no automated tests (AGENTS.md, Verification). Functional test file
 
 ## Acceptance Criteria
 
-- [ ] 1. The agent Harness login card of a Keycloak connection shows the text of Solution 1; a Generic OIDC connection keeps its text.
-- [ ] 2. The Harness login section of the Keycloak identity provider shows the text of Solution 2, without the product name.
-- [ ] 3. Investigate lists "Groups could not be read" in the reason filter of token exchanges, and a `group_directory_unavailable` exchange shows the text, hint and fix link of Solution 3.
-- [ ] 4. A `no_group` exchange shows the text and What the client got of Solution 4.
-- [ ] 5. `npm run check` and `npm run build` pass.
-- [ ] 6. Functional test: [bug-005-2026-12-01-harness-copy-of-group-recheck.md](functional-tests/bug-005-2026-12-01-harness-copy-of-group-recheck.md)
+- [x] 1. The agent Harness login card of a Keycloak connection shows the text of Solution 1; a Generic OIDC connection keeps its text. — Functional test S1.
+- [x] 2. The Harness login section of the Keycloak identity provider shows the text of Solution 2, without the product name, also in the help of the section title. — Functional test S2.
+- [x] 3. Investigate lists "Groups could not be read" in the reason filter of token exchanges, and a `group_directory_unavailable` exchange shows the text, hint and fix link of Solution 3. — Functional test S3.
+- [x] 4. A `no_group` exchange shows the text and What the client got of Solution 4. — Functional test S3; the Inbox item shows the new text too.
+- [x] 5. `npm run check` and `npm run build` pass. — Both run on this branch.
+- [x] 6. Functional test: [bug-005-2026-12-01-harness-copy-of-group-recheck.md](functional-tests/bug-005-2026-12-01-harness-copy-of-group-recheck.md) — S1, S2 and S3 passed.
 
 ---
 

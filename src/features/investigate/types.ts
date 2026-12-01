@@ -27,7 +27,9 @@ export type ExchangeReasonLabel =
   // A harness login that ended on the generic error page (Backend 053).
   | 'login_error'
   // Backend 106: a Generic OIDC person waits for approval.
-  | 'approval_pending';
+  | 'approval_pending'
+  // Backend 114: the groups of the person could not be read at a harness refresh.
+  | 'group_directory_unavailable';
 // The closed cause of a login_error (Backend 053). Only the Admin shows it.
 export type LoginErrorCause =
   | 'invalid_request'

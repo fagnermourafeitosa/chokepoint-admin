@@ -22,6 +22,8 @@ const hints: Record<ExchangeReasonLabel, { hint: string; label: string }> = {
   no_delegation: { hint: 'Select this subject in the identity provider of the agent if it must use the agent.', label: 'Open who can delegate' },
   invalid_authorization_details: { hint: 'The instance asked for a tool or limits that the agent does not have. Check the servers and tools of the agent.', label: 'Open the servers and tools' },
   no_group: { hint: 'Check if this person must be in a group chosen in the Harness login of the identity provider.', label: 'Open the harness login' },
+  // Backend 114: the directory did not answer at a refresh; the fix is the connection (Admin bug-005).
+  group_directory_unavailable: { hint: 'Check that the directory of this identity provider answers and that Check connection passes. The person logs in again once it answers.', label: 'Open the identity provider' },
   blocked: { hint: 'Check if the block of this person is still needed. Unblock the person in the Harness login of the identity provider.', label: 'Open the harness login' },
   not_allowed_client: { hint: 'Check the allowed harnesses of the agent. Add this harness if the agent must accept it.', label: 'Open the agent identity' },
   code_reuse: { hint: 'Check if the code leaked from the computer of the person. The machine was revoked; the person must log in again.', label: 'Open the harness sessions' },
@@ -57,7 +59,7 @@ function noAgent(reason?: ExchangeReasonLabel) {
 function providerFix(x: Exchange) {
   const reason = x.reason?.label;
   if (reason === 'login_error') return !!x.cause && causes[x.cause]?.fix === 'provider';
-  return reason === 'subject_token_expired' || reason === 'subject_token_invalid' || reason === 'subject_connection_disabled' ||
+  return reason === 'subject_token_expired' || reason === 'subject_token_invalid' || reason === 'subject_connection_disabled' || reason === 'group_directory_unavailable' ||
     ((reason === 'no_group' || reason === 'blocked') && !x.subject?.identity_connection_id);
 }
 
@@ -95,7 +97,9 @@ function returned(x: Exchange) {
   const reason = x.reason?.label;
   if (x.permit) return 'A token for 5 minutes';
   if (reason === 'invalid_client' || reason === 'invalid_authorization_details') return reason;
-  if (reason === 'no_group' || reason === 'blocked' || (reason === 'not_allowed_client' && x.reference)) return 'A refused page with the reference code';
+  // Backend 114: a refresh refuses no_group with invalid_grant; the record does not say which (Admin bug-005).
+  if (reason === 'no_group') return 'A refused page at a login, or invalid_grant at a refresh, with the reference code';
+  if (reason === 'blocked' || (reason === 'not_allowed_client' && x.reference)) return 'A refused page with the reference code';
   if (reason === 'login_error') return 'A generic page with the reference code';
   if (reason === 'dpop_invalid') return 'invalid_dpop_proof or invalid_grant';
   return 'invalid_grant';

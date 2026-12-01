@@ -24,6 +24,8 @@ export const exchangeShort: Record<ExchangeReasonLabel, string> = {
   no_delegation: 'Subject did not delegate',
   invalid_authorization_details: 'Instance limits not valid',
   no_group: 'Person not in an allowed group',
+  // Backend 114 (Admin bug-005).
+  group_directory_unavailable: 'Groups could not be read',
   blocked: 'Person blocked on the agent',
   not_allowed_client: 'Harness not allowed',
   code_reuse: 'Authorization code used twice',
@@ -39,7 +41,9 @@ export const exchangeText: Record<ExchangeReasonLabel, string> = {
   subject_connection_disabled: 'The connection of this identity provider is disabled.',
   no_delegation: 'The subject did not delegate to this agent.',
   invalid_authorization_details: 'The instance asked for limits that are not valid, or for a tool that the agent can not call (RFC 9396).',
-  no_group: 'Harness login: the person is not in an eligible group of an agent of this harness.',
+  // Backend 114: a refresh refuses it too (Admin bug-005).
+  no_group: 'The person is not in an eligible group of an agent of this harness, at a harness login or at a refresh.',
+  group_directory_unavailable: 'The groups of the person could not be read from the directory at a harness refresh. The consent stays.',
   blocked: 'Harness login: the person is blocked on the agent.',
   not_allowed_client: 'Harness login: the harness is not allowed for an agent.',
   code_reuse: 'An authorization code was used twice. The machine was revoked.',
