@@ -18,9 +18,9 @@ scenarios:
       - "Júlia Mendes shows disabled with the Blocked chip and its tooltip."
       - "Select all checks everyone but Júlia Mendes; the counts leave her out."
     last_run:
-      date: null
-      result: not_run
-      notes: ""
+      date: 2026-12-01
+      result: passed
+      notes: "Branch Admin on the demo instance, refunds-assistant, Acme Identity: after Block, Júlia Mendes shows disabled and muted with the Blocked badge and its tooltip; Who can delegate 2 of 6, People 2 of 6, Select all 6. Select all checked the six others and turned into Clear (6 of 6); Clear unchecked them. Marina Alves and Rafael Souza checked again."
   - id: S2
     title: Unblock enables the row, unchecked
     criteria: [3]
@@ -29,9 +29,9 @@ scenarios:
     expected:
       - "Júlia Mendes is enabled and unchecked in Who can delegate."
     last_run:
-      date: null
-      result: not_run
-      notes: ""
+      date: 2026-12-01
+      result: passed
+      notes: "Unblock: Júlia Mendes enabled and unchecked, without the badge; counts back to 2 of 7 and Select all 7. The draft showed No unpublished changes at the end."
 ---
 
 # Functional test: A Blocked Person Stays Selectable in Who Can Delegate
