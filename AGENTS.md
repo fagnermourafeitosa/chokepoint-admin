@@ -22,7 +22,11 @@ For React work, read and apply the [Vercel React Best Practices skill](.agents/s
 
 ## Design System
 
-Before you implement or review an interface, read [the module design system](docs/design-system/README.md), including its token and layout rules. Reuse `docs/design-system/styles/index.css` and the documented semantic tokens. Keep this module's own visual system.
+Before you implement or review an interface, read [the module design system](docs/design-system/README.md), including its token and layout rules. Reuse the documented semantic tokens. Keep this module's own visual system.
+
+Application tokens, global styles and shared visual rules belong in `src/styles/`, with a single global stylesheet import from `src/styles/index.css` in `src/main.tsx`. Feature-specific styles stay beside their features. Fonts used by the application belong in `src/assets/`, with their licenses.
+
+`docs/design-system/` holds documentation, the visual preview and styles exclusive to that preview. The preview imports the application's canonical styles from `src/styles/` and adds its own stylesheet. Application source must not import styles or assets from `docs/`. Keep documentation and preview-only assets out of the production Docker build context and final image.
 
 ## Visual Specification (Prototype)
 
