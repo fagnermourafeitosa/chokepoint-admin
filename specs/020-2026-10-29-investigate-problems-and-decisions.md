@@ -10,7 +10,6 @@
 - **Related Specification**: [Backend 024 — Signal Review and Resolution](../../backend/specs/024-2026-10-29-attention-signal-review-and-resolution.md)
 - **Related Specification**: [019 — Contextual Access Navigation](019-2026-10-29-contextual-access-navigation.md)
 - **Related Specification**: [021 — Overview](021-2026-10-29-overview-dashboard.md)
-- **Visual reference**: [Temporary screen references](../docs/spec-references/2026-10-29-overview-investigate/README.md)
 
 > Implementation authorized by the user on 2026-10-29 as a coordinated backend/Admin delivery. Result approval is still required before implementation commits, merge or push.
 
@@ -41,15 +40,9 @@ Implement the mock's list/inspector composition using Backend 022–024, real pa
 
 ## Visual Specification
 
-![By problem](../docs/spec-references/2026-10-29-overview-investigate/02-investigate-problems.png)
+The temporary mock captures were removed after implementation approval.
 
-![All decisions](../docs/spec-references/2026-10-29-overview-investigate/03-investigate-all-decisions.png)
-
-![Condition inspector](../docs/spec-references/2026-10-29-overview-investigate/04-decision-inspector-condition.png)
-
-![No-grant inspector](../docs/spec-references/2026-10-29-overview-investigate/05-decision-inspector-no-grant.png)
-
-The [temporary reference guide](../docs/spec-references/2026-10-29-overview-investigate/README.md) lists mandatory differences. Omit all priority UI and Watching this problem. Replace sample Context values with the recorded condition. Do not copy Planned/Differs tags or the obsolete warning that permits have no use.
+Mandatory differences from the reference mock: omit all priority UI and Watching this problem. Replace sample Context values with the recorded condition. Do not copy Planned/Differs tags or the obsolete warning that permits have no use.
 
 ## Architecture Gate
 
@@ -104,7 +97,7 @@ Use existing design tokens and the mock's actual list-to-detail composition, not
 
 This Admin has no automated tests (specification 016). Do not add test files, test fixtures, test infrastructure or a TDD requirement. During implementation run npm run check and npm run build, then manually verify the behavior in the built-in browser with the real scoped backend. Use the project's local authentication instructions. No Admin build or runtime checks have been run for these documentation-only changes.
 
-Manually cover both views, all filters, pagination and exact row filters; two reasons in one hour; same problem in another hour/server; permits; selected breakdown decisions; condition/path evidence without source values; all contextual actions; return/refresh; Reviewed and Resolved choices, cancellation and failed mutations; old/expired evidence; loading/error/empty states; keyboard and narrow-screen layout. Compare rendered screens to the temporary references with their explicit exclusions.
+Manually cover both views, all filters, pagination and exact row filters; two reasons in one hour; same problem in another hour/server; permits; selected breakdown decisions; condition/path evidence without source values; all contextual actions; return/refresh; Reviewed and Resolved choices, cancellation and failed mutations; old/expired evidence; loading/error/empty states; keyboard and narrow-screen layout. Check the visual requirements and explicit exclusions recorded above.
 
 ## Acceptance Criteria
 
@@ -126,7 +119,7 @@ Manually cover both views, all filters, pagination and exact row filters; two re
 
 ## Further Notes
 
-Release with Backend 022–024 and Admin 019 after individual specification approvals. Admin 021 depends on this Investigate destination. Temporary screenshots remain until implementation approval; update/remove their links with their cleanup.
+Release with Backend 022–024 and Admin 019 after individual specification approvals. Admin 021 depends on this Investigate destination.
 
 ## Verification Evidence
 

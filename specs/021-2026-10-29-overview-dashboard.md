@@ -10,7 +10,6 @@
 - **Related Specification**: [Backend 025 — Overview Aggregation API](../../backend/specs/025-2026-10-29-overview-aggregation-api.md)
 - **Related Specification**: [019 — Contextual Access Navigation](019-2026-10-29-contextual-access-navigation.md)
 - **Related Specification**: [020 — Investigate](020-2026-10-29-investigate-problems-and-decisions.md)
-- **Visual reference**: [Temporary screen references](../docs/spec-references/2026-10-29-overview-investigate/README.md)
 
 > Implementation authorized by the user on 2026-10-29 as a coordinated backend/Admin delivery. Result approval is still required before implementation commits, merge or push.
 
@@ -41,9 +40,9 @@ Build the Overview composition from Backend 025 aggregates and Backend 024 Inbox
 
 ## Visual Specification
 
-![Overview dashboard](../docs/spec-references/2026-10-29-overview-investigate/01-overview.png)
+The temporary mock capture was removed after implementation approval.
 
-The [temporary reference guide](../docs/spec-references/2026-10-29-overview-investigate/README.md) defines approved differences. Omit High priority and every priority badge/filter. Reflow the three remaining metrics naturally. Sample values, application/group relations, old warnings and Planned/Differs tags are not implementation requirements.
+Approved differences from the reference mock: omit High priority and every priority badge/filter. Reflow the three remaining metrics naturally. Sample values, application/group relations, old warnings and Planned/Differs tags are not implementation requirements.
 
 ## Architecture Gate
 
@@ -69,7 +68,7 @@ Overview consumes aggregates rather than reconstructing them from client-side pa
 
 This Admin has no automated tests (specification 016). Do not add test files, test fixtures, test infrastructure or a TDD requirement. During implementation run npm run check and npm run build, then manually verify the behavior in the built-in browser with the real scoped backend. Use the project's local authentication instructions. No Admin build or runtime checks have been run for these documentation-only changes.
 
-Manually verify UTC today/yesterday data, zero denominators, all chart/table buckets, most-denied destinations, zero/nonzero tool coverage, unused-tool drill-down and actual grant targets; every Inbox status/type/page combination; retained reviewed rows and excluded resolved rows; exact destinations and exit modal; failed reads/mutations and scope switching; responsive/keyboard behavior. Compare to the Overview reference while applying the mandatory differences.
+Manually verify UTC today/yesterday data, zero denominators, all chart/table buckets, most-denied destinations, zero/nonzero tool coverage, unused-tool drill-down and actual grant targets; every Inbox status/type/page combination; retained reviewed rows and excluded resolved rows; exact destinations and exit modal; failed reads/mutations and scope switching; responsive/keyboard behavior. Check the visual requirements and approved differences recorded above.
 
 ## Acceptance Criteria
 
@@ -91,7 +90,7 @@ Manually verify UTC today/yesterday data, zero denominators, all chart/table buc
 
 ## Further Notes
 
-Release Backend 025 and Admin 021 together after Backend 022–024 and Admin 019–020, or release the whole set together. This specification supersedes Admin 018's page composition, reviewed-only removal and generic counter destinations. The temporary screenshots are implementation references, not permanent product assets.
+Release Backend 025 and Admin 021 together after Backend 022–024 and Admin 019–020, or release the whole set together. This specification supersedes Admin 018's page composition, reviewed-only removal and generic counter destinations.
 
 ## Verification Evidence
 

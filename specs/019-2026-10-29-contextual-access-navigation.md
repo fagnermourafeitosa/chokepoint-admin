@@ -9,7 +9,6 @@
 - **Related Specification**: [Backend 024 — Signal Review and Resolution](../../backend/specs/024-2026-10-29-attention-signal-review-and-resolution.md)
 - **Related Specification**: [020 — Investigate](020-2026-10-29-investigate-problems-and-decisions.md)
 - **Related Specification**: [021 — Overview](021-2026-10-29-overview-dashboard.md)
-- **Visual reference**: [Temporary screen references](../docs/spec-references/2026-10-29-overview-investigate/README.md)
 
 > Implementation authorized by the user on 2026-10-29 as a coordinated backend/Admin delivery. Result approval is still required before implementation commits, merge or push.
 
@@ -41,9 +40,9 @@ Extend existing Access route handling and signal target mapping with validated s
 
 ## Visual Specification
 
-![Access with the affected tool highlighted](../docs/spec-references/2026-10-29-overview-investigate/06-access-permission-target.png)
+The temporary mock capture was removed after implementation approval.
 
-Use the highlighted tool and selected section as the visual example. The mock's evaluation lab and unrelated Access redesign are not part of this specification. Apply the [reference guide](../docs/spec-references/2026-10-29-overview-investigate/README.md), existing design tokens and actual editor structure.
+Highlight the affected tool and select its section. The mock's evaluation lab and unrelated Access redesign are not part of this specification. Apply the existing design tokens and actual editor structure.
 
 ## Architecture Gate
 
@@ -86,7 +85,7 @@ Manually open a real condition deny, a missing-grant call, an unreviewed tool an
 
 ## Further Notes
 
-Deliver with Backend 022–024 and Admin 020. Admin 021 reuses these targets. The screenshot is temporary; remove it only when its implementation is approved and update image references at the same time.
+Deliver with Backend 022–024 and Admin 020. Admin 021 reuses these targets.
 
 ## Verification Evidence
 

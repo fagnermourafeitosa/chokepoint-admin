@@ -277,8 +277,13 @@ The public documentation images go into the `frontend` module (`public/docs/plat
 
 ## Dependencies
 
-* Before you add a dependency, check whether the platform, React or an existing dependency already solves the problem. Do not add dependencies that only add abstraction.
+* Before you add a dependency, check whether the platform, React or an existing dependency already solves the problem. Do not add dependencies that only add abstraction. Ask before.
 * Add dependencies with npm in this module only, and commit the lockfile.
+
+## Git
+
+* Never commit or push automatically, outside the approved Publication sequence.
+* Commit messages and pull request bodies do not mention AI assistants or tools, and carry no `Co-Authored-By` or generated-with line.
 
 ---
 
