@@ -11,6 +11,13 @@ This module is the React application that manages the Chokepoint platform. Platf
 * Write documentation, instructions, comments, specifications, identifiers and project artifacts in English.
 * Use the existing Chokepoint domain terms. Do not invent synonyms. Every name in the user experience comes from the canonical names in [backend/docs/authorization-domain-model.md](../backend/docs/authorization-domain-model.md). API and specification names, such as resource, stay out of the user experience.
 
+## Requested Writing
+
+* When asked to write, draft or expand content, deliver the complete requested work at the requested scope. Do not default to a summary or compress the substance into a short answer.
+* Develop each requested idea with its reasoning, consequences and concrete examples or steps where they help fulfill the request. Preserve relevant nuance, caveats and details from the source material.
+* Use summaries, outlines or bullet points only when requested or when the content genuinely calls for them; do not use formatting to omit requested explanation. For a large deliverable, structure it into sections and complete each section rather than silently shrinking the scope.
+* Follow explicit length and format constraints. If none are given, choose enough detail to make the deliverable complete and useful without adding filler or repetition.
+
 ## Technology Baseline
 
 * React with Vite, client-side rendering. The Admin consumes the Go backend APIs.
