@@ -21,7 +21,7 @@ Backend 115 makes OpenFGA the source of the relations in effect and replaces the
 | Route | Body | Effect |
 | :--- | :--- | :--- |
 | `PUT .../agents/{id}/permissions/proposal` | `{ "document": <permission document> }` | Saves the document as the open proposal of the agent and computes its plan against what is in effect. Replaces an open proposal. Nothing takes effect. |
-| `POST .../agents/{id}/permissions/proposal/approve` | `{ "revision": <base_revision>, "note"?: string }` | Applies the open proposal in one OpenFGA write. The change is in effect when the response returns. |
+| `POST .../agents/{id}/permissions/proposal/approve` | `{ "revision": <base_revision>, "proposed_at": <proposed_at>, "note"?: string }` | Applies the open proposal that was reviewed, named by its `proposed_at`, in one OpenFGA write. A proposal saved again since the review, or no open proposal, is a `409` conflict and nothing is applied (Backend 115 Implementation Decision 19). The change is in effect when the response returns. |
 | `DELETE .../agents/{id}/permissions/proposal` | none | Drops the open proposal. |
 
 The configuration that `GET .../permissions` and the three routes return changes too: `draft`, `published_revision` and `reconciliation` are removed; `proposal` (`base_revision`, `document`, `writes`, `deletes`, `proposed_by`, `proposed_at`), `effective` and `effective_revision` are what the Admin reads. `revision` advances only on an approval or a revocation, not on a save (Backend 115 Implementation Decision 2). A history entry is recorded when its OpenFGA write took effect, so `effective_at` always equals `published_at`.
@@ -122,7 +122,7 @@ permissionApi.discard(scope, agentId, signal): Promise<Configuration>
    | Response | Text | Action |
    | :--- | :--- | :--- |
    | `409 stale_plan` | What is in effect changed since this proposal was saved. Review the changes again before you approve. | The configuration is read again and the review panel shows the new change list. Local edits are none at this point. |
-   | `409` without code | Another administrator changed this agent since this proposal was saved. Reload to see it; the proposal stays open. | Reload. |
+   | `409` without code | Another administrator changed this agent since this proposal was saved. Reload to see it; the proposal stays open. | Reload. The panel then shows the proposal as it is now, and that is the one approved. |
    | `400 change_too_large` | This change is too large to apply at once. Split it into smaller changes. Your edits are kept. | None. |
    | `400 person_consent_groups_required` and other `400` | Unchanged: the texts of `useDelegation` today. | None. |
    | `503 revision_missing` | The revision in effect for this agent can not be read. Its calls are denied until it is repaired. Contact support. | None. |
@@ -132,8 +132,7 @@ permissionApi.discard(scope, agentId, signal): Promise<Configuration>
 8. **Harness login reads what is in effect.** `HarnessSessions` and `HarnessClients` read `effective` instead of `published`; they differ only while a change completes (Backend 115 `Configuration`).
 9. **Delete agent.** The warning of the delete dialog says "Its open proposal is dropped." instead of "Its saved draft is dropped." (Implementation Decision 11).
 10. **Demo instance.** The scripts of the demo instance already use the proposal routes on the Backend 115 branch of `dev-infra`; `screenshot.py` and `record.py` scenarios that click Review & publish follow the new labels.
-11. **Names** (user decision 2026-12-08). "Draft" becomes "Proposal"; "Review & publish" becomes "Review"; "Publish N changes" becomes "Approve N changes" and "Publishing…" becomes "Approving…"; "Discard draft" becomes "Discard proposal"; the version toggle "Draft / Published" becomes "Proposal / In effect"; "Add to draft" becomes "Add to proposal"; "New in draft" becomes "New in proposal"; "Unpublished" becomes "Not in effect"; "Back to the draft" becomes "Back to the proposal"; the summary line "Draft against revision N" becomes "Proposal against revision N". The history keeps "Revision N" and "Published by" (Admin 032).
-12. **No layout prototype** (user decision 2026-12-08). The layout of the bar, the review panel and the history stays; only states, labels and calls change.
+11. **Names** (user decision 2026-12-08). "Draft" becomes "Proposal"; "Review & publish" becomes "Review"; "Publish N changes" becomes "Approve N changes" and "Publishing…" becomes "Approving…"; "Discard draft" becomes "Discard proposal"; the version toggle "Draft / Published" becomes "Proposal / In effect"; "Add to draft" becomes "Add to proposal"; "New in draft" becomes "New in proposal"; "Unpublished" becomes "Not in effect"; "Back to the draft" becomes "Back to the proposal"; the summary line "Draft against revision N" becomes "Proposal against revision N". The history keeps "Revision N" and "Published by" (Admin 032).. **The approval names the reviewed proposal** (Backend 115 Implementation Decision 19, found in the functional test on 2026-12-08). Review keeps the proposal it opened with, and Approve sends its `base_revision` and `proposed_at`. When another administrator saves the same agent while the panel is open, the approval is refused with `409` and nothing is applied, instead of approving a version nobody reviewed. Reload shows the proposal as it is now, and that one is approved.
 
 ---
 
