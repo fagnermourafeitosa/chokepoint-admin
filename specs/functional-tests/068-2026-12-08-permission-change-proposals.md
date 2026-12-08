@@ -18,9 +18,9 @@ scenarios:
       - The bar shows the new revision in effect at once, and no request repeats every 5 seconds.
       - traffic.py --once shows get_order denied.
     last_run:
-      date: null
-      result: not_run
-      notes: ""
+      date: 2026-12-08
+      result: passed
+      notes: "Removed get_order on refunds-assistant; PUT /proposal then POST /proposal/approve, no draft or publish call; revision 19 in effect at once, no polling; the get_order call of Rafael Souza was denied."
   - id: S2
     title: An open proposal of another administrator can be approved or discarded
     criteria: [3]
@@ -31,9 +31,9 @@ scenarios:
       - The editor opens with the proposal and its author and time.
       - Discard drops it; approve puts it in effect.
     last_run:
-      date: null
-      result: not_run
-      notes: ""
+      date: 2026-12-08
+      result: passed
+      notes: "A proposal saved through the API opened with Proposed by Beatriz Nunes and its time; Discard dropped it; a proposal saved again through the API was approved in the Admin (revision 21)."
   - id: S3
     title: Each refused approval says what happened
     criteria: [4]
@@ -44,9 +44,9 @@ scenarios:
       - The first approval shows the text of a change by another administrator, with Reload.
       - The second shows the text of a stale plan and the new change list.
     last_run:
-      date: null
-      result: not_run
-      notes: ""
+      date: 2026-12-08
+      result: passed
+      notes: "Another save while the review was open: 409, the text of a change by another administrator with Reload, nothing applied; a discard while the review was open: 409, nothing applied; a consent revoked while the review was open: 409 stale_plan, the new change list, the same proposal approved on retry (revision 22). The first run found that an approval carried only the revision and approved a replaced proposal; fixed by sending proposed_at (Backend 115 Implementation Decision 19, Admin 068 Implementation Decision 13). The refusal text shows twice, in the panel and in the editor, as before this specification."
   - id: S4
     title: The history reads as what took effect
     criteria: [5]
@@ -55,9 +55,9 @@ scenarios:
     expected:
       - The newest revision is marked in effect; no entry says Never applied, Not yet or Applying; no note on skipped numbers.
     last_run:
-      date: null
-      result: not_run
-      notes: ""
+      date: 2026-12-08
+      result: passed
+      notes: "No Never applied, Not yet, Applying, Applied or skipped-number note; the newest revision is marked in effect."
 ---
 
 # Functional test: Permission Change Proposals in the Agent Editor
