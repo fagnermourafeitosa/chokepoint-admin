@@ -10,6 +10,7 @@ import { CreateWorkspaceDialog, DeleteWorkspaceDialog } from './dialogs';
 import { previewKey } from './api';
 import { barricadeApi, barricadeKey, withPii, type BarricadeCurrent } from './barricade-api';
 import { environmentLabel, useWorkspacesPii } from './pii-data';
+import { canEdit, canManage, canView, roleLabel } from '../auth/permissions';
 
 const pageSize = 20;
 export const createdDate = (value?: string) => (value ? value.slice(0, 10) : '—');
@@ -25,7 +26,8 @@ export function WorkspacesPage() {
   const rows = auth.workspaces.slice((page - 1) * pageSize, page * pageSize);
   // Admin 063, item 14: the PII filter of each environment, saved at once and recorded in the
   // Barricade history with its author. The workspace has no switch: it is on while one is on.
-  const pii = useWorkspacesPii(rows.map(w => w.tenant_id));
+  // Admin 070: the PII filter is read only where the person can view it (Barricade needs can_view).
+  const pii = useWorkspacesPii(rows.filter(canView).map(w => w.tenant_id));
   const toggle = useMutation({
     mutationFn: ({ tenantId, environmentId, on }: { tenantId: string; environmentId: string; on: boolean }) => {
       const current = client.getQueryData<BarricadeCurrent>(barricadeKey(tenantId, environmentId))!;
@@ -60,16 +62,18 @@ export function WorkspacesPage() {
                 <tbody>{rows.map(workspace => (
                   <tr key={workspace.tenant_id}>
                     <td><div className="account-name"><Building2 size={22} aria-hidden="true" /><span><strong>{workspace.name}</strong><small>{workspace.tenant_id}</small></span></div></td>
-                    <td>{(pii.get(workspace.tenant_id) ?? []).length === 0 ? <span className="cp-admin-muted">Loading…</span> : <div className="pii-env-toggles">{pii.get(workspace.tenant_id)!.map(e => <span key={e.id} className="pii-toggle">
+                    <td>{!canView(workspace) ? <span className="cp-admin-muted">—</span> : (pii.get(workspace.tenant_id) ?? []).length === 0 ? <span className="cp-admin-muted">Loading…</span> : <div className="pii-env-toggles">{pii.get(workspace.tenant_id)!.map(e => <span key={e.id} className="pii-toggle">
                       <input className="cp-admin-switch cp-admin-switch--status" type="checkbox" role="switch" aria-label={`PII filter of ${workspace.name} ${environmentLabel(e.name)}`}
-                        disabled={e.enabled === undefined || toggle.isPending} checked={!!e.enabled} onChange={ev => toggle.mutate({ tenantId: workspace.tenant_id, environmentId: e.id, on: ev.target.checked })} />{environmentLabel(e.name)}
+                        disabled={!canEdit(workspace) || e.enabled === undefined || toggle.isPending} checked={!!e.enabled} onChange={ev => toggle.mutate({ tenantId: workspace.tenant_id, environmentId: e.id, on: ev.target.checked })} />{environmentLabel(e.name)}
                     </span>)}</div>}</td>
-                    <td><span className="mcp-badge">Admin</span></td>
+                    <td><span className="mcp-badge">{roleLabel(workspace)}</span></td>
                     <td>{createdDate(workspace.created_at)}</td>
                     <td><div className="account-row-actions">
                       <button type="button" className="cp-admin-button cp-admin-button--ghost cp-admin-button--small" onClick={() => open(workspace)}>Open Admin</button>
-                      <button type="button" className="cp-admin-button cp-admin-button--ghost cp-admin-button--small" onClick={() => navigate(`/account/workspaces/${workspace.tenant_id}`)}>Edit</button>
-                      <button type="button" className="cp-admin-button cp-admin-button--danger-soft cp-admin-button--small" onClick={() => setDeleting(workspace)}>Delete</button>
+                      {canManage(workspace) ? <>
+                        <button type="button" className="cp-admin-button cp-admin-button--ghost cp-admin-button--small" onClick={() => navigate(`/account/workspaces/${workspace.tenant_id}`)}>Edit</button>
+                        <button type="button" className="cp-admin-button cp-admin-button--danger-soft cp-admin-button--small" onClick={() => setDeleting(workspace)}>Delete</button>
+                      </> : null}
                     </div></td>
                   </tr>
                 ))}</tbody>

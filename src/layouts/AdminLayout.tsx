@@ -9,6 +9,7 @@ import { AdminHeader } from "../components/header/AdminHeader";
 import { AdminEnvironmentContext } from "../app/context/AdminEnvironmentContext";
 import { useAdminLayout } from "./hooks/useAdminLayout";
 import { navigation } from "../app/navigation";
+import { canView } from "../features/auth/permissions";
 import "./admin-layout.css";
 
 export function AdminLayout() {
@@ -35,7 +36,7 @@ export function AdminLayout() {
         <AdminHeader
           environment={environment}
           onEnvironmentChange={setEnvironment}
-          navigation={navigation}
+          navigation={canView(auth.workspace) ? navigation : navigation.filter((item) => item.needs === "dashboard")}
           accountEmail={auth.session?.user.email || auth.session?.user.display_name || ""}
         />
         {/* Admin 041: on every screen while the environment has an agent in Report-only. */}
