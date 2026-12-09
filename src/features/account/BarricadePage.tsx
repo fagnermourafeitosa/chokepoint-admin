@@ -10,7 +10,8 @@ import { AccountTabs } from './AccountLayout';
 import { BarricadeHistory } from './BarricadeHistory';
 import { BehaviorDriftEditor } from './BehaviorDriftEditor';
 import { barricadeApi, barricadeKey, barricadeSaveKey, withPii } from './barricade-api';
-import { byProduction, environmentLabel, environmentsKey, useCatalog, useEnvironmentAgents, useWorkspacesPii, workspaceOn } from './pii-data';
+import { environmentLabel, environmentsKey, useCatalog, useEnvironmentAgents, useWorkspacesPii, workspaceOn } from './pii-data';
+import { byEnvironmentOrder } from '../auth/environments';
 import { fromSwitches, sameSwitches, toSwitches, type Switches } from './pii-terms';
 import { PiiPoliciesEditor, piiSaveError } from './PiiPoliciesEditor';
 import '../identity/identity.css';
@@ -41,7 +42,7 @@ export function BarricadePage() {
     queryFn: ({ signal }) => barricadeApi.environments(tenantId!, signal),
     enabled: !!tenantId,
   });
-  const envs = [...(environments.data?.items ?? [])].sort(byProduction);
+  const envs = [...(environments.data?.items ?? [])].sort(byEnvironmentOrder);
   const environment = envs.find(e => e.id === chosenEnvironment) ?? envs[0];
   const current = useQuery({
     queryKey: barricadeKey(tenantId ?? '', environment?.id ?? ''),

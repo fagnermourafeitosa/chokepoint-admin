@@ -1,4 +1,7 @@
+import { useNavigate } from "react-router";
 import { useAuth } from "../../features/auth/AuthContext";
+import { byEnvironmentOrder, environmentLabel } from "../../features/auth/environments";
+import { isDemoSession } from "../../features/demo/demo";
 import type { Environment } from "../../app/context/AdminEnvironmentContext";
 import { Check, ChevronDown } from "lucide-react";
 import { Dropdown } from "../ui/dropdown/Dropdown";
@@ -8,14 +11,17 @@ type EnvironmentSelectorProps = {
   onChange: (environment: Environment) => void;
 };
 
+// Admin 069, decision 4: Production, Sandbox and Demo, in that order, with Demo in light gray. Below them,
+// a separator and "Manage environments…", which opens the detail of the open workspace in the account area.
+// The public demo has no account area (Admin 066), so it has no such link.
 export function EnvironmentSelector({
   value,
   onChange,
 }: EnvironmentSelectorProps) {
   const a = useAuth();
-  const environments = a.environments.map(
-    (e) => (e.name === "sandbox" ? "Sandbox" : "Production") as Environment,
-  );
+  const navigate = useNavigate();
+  const environments = [...a.environments].sort(byEnvironmentOrder);
+  const manage = a.workspace && !isDemoSession(a.session) ? a.workspace.tenant_id : undefined;
   return (
     <Dropdown
       group="admin-header"
@@ -29,18 +35,33 @@ export function EnvironmentSelector({
         </>
       }
     >
-      {environments.map((option) => (
-        <button
-          key={option}
-          type="button"
-          className="admin-dropdown-option"
-          aria-pressed={value === option}
-          onClick={() => onChange(option)}
-        >
-          <span>{option}</span>
-          {value === option ? <Check size={15} aria-hidden="true" /> : null}
-        </button>
-      ))}
+      {environments.map((environment) => {
+        const option = environmentLabel(environment.name);
+        return (
+          <button
+            key={environment.id}
+            type="button"
+            className={`admin-dropdown-option${environment.name === "demo" ? " admin-environment-demo" : ""}`}
+            aria-pressed={value === option}
+            onClick={() => onChange(option)}
+          >
+            <span>{option}</span>
+            {value === option ? <Check size={15} aria-hidden="true" /> : null}
+          </button>
+        );
+      })}
+      {manage ? (
+        <>
+          <div className="admin-dropdown-separator" role="separator" />
+          <button
+            type="button"
+            className="admin-dropdown-option"
+            onClick={() => navigate(`/account/workspaces/${manage}`)}
+          >
+            <span>Manage environments…</span>
+          </button>
+        </>
+      ) : null}
     </Dropdown>
   );
 }

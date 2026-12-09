@@ -7,8 +7,8 @@ import { agentClientApi } from '../access/agent-client-api';
 import { AccountTabs } from './AccountLayout';
 import { DeleteWorkspaceDialog } from './dialogs';
 import { accountApi, previewKey } from './api';
+import { byEnvironmentOrder, environmentLabel } from '../auth/environments';
 
-const environmentLabel = (name: EnvironmentRecord['name']) => (name === 'production' ? 'Production' : 'Sandbox');
 
 // Admin 051, items 10 to 13: the name and the environments of one workspace.
 export function WorkspaceDetailPage() {
@@ -33,7 +33,7 @@ function WorkspaceForm({ workspace }: { workspace: Workspace }) {
     queryKey: ['account', 'environments', userId, workspace.tenant_id],
     queryFn: ({ signal }) => httpClient<{ items: EnvironmentRecord[] }>(`/v1/workspaces/${workspace.tenant_id}/environments`, { signal }),
   });
-  const items = [...(environments.data?.items ?? [])].sort((a, b) => a.name.localeCompare(b.name)).reverse();
+  const items = [...(environments.data?.items ?? [])].sort(byEnvironmentOrder);
   const issuers = useQueries({
     queries: items.map(environment => ({
       queryKey: ['account', 'issuer', userId, workspace.tenant_id, environment.id],
@@ -77,7 +77,7 @@ function WorkspaceForm({ workspace }: { workspace: Workspace }) {
         </section>
         <section className="account-section" aria-labelledby="account-environments-title">
           <h2 id="account-environments-title">Environments</h2>
-          <p className="cp-admin-muted">Every workspace has these two environments. Nothing is shared between them.</p>
+          <p className="cp-admin-muted">Every workspace has Production and Sandbox. Your first workspace also has Demo, with examples. Nothing is shared between them.</p>
           {environments.isPending ? <p role="status">Loading environments…</p>
             : environments.isError ? <div className="cp-admin-notice" role="alert">Could not load the environments. <button type="button" className="cp-admin-button cp-admin-button--ghost" onClick={() => void environments.refetch()}>Retry</button></div>
               : <div className="cp-admin-table-scroll" role="region" aria-label="Environments" tabIndex={0}>

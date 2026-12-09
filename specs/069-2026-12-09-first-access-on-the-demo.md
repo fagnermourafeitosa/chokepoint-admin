@@ -47,11 +47,11 @@ Reaching a first call of one's own takes five steps of setup. The tour must show
 
 ## User Stories
 
-- [ ] 1. As a person who just signed up, I want to see the product working with examples, so that I understand it before I set up anything.
-- [ ] 2. As a person who just signed up, I want my Sandbox and Production without examples, so that every record and alert there is mine.
-- [ ] 3. As a new administrator, I want to see the next step of my setup and what is already done, so that I reach the first call.
-- [ ] 4. As a new administrator, I want a server example that already has the values of my environment, so that my MCP server accepts the token on the first discovery.
-- [ ] 5. As a developer, I want the first call from Claude Code or from my service, so that I reach it with the client I really use.
+- [x] 1. As a person who just signed up, I want to see the product working with examples, so that I understand it before I set up anything.
+- [x] 2. As a person who just signed up, I want my Sandbox and Production without examples, so that every record and alert there is mine.
+- [x] 3. As a new administrator, I want to see the next step of my setup and what is already done, so that I reach the first call.
+- [x] 4. As a new administrator, I want a server example that already has the values of my environment, so that my MCP server accepts the token on the first discovery.
+- [x] 5. As a developer, I want the first call from Claude Code or from my service, so that I reach it with the client I really use.
 
 ---
 

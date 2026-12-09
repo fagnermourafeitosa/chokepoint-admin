@@ -4,12 +4,19 @@ import { useNavigate } from 'react-router';
 import { ACTIONS, EVENTS, Joyride, STATUS, type EventData, type Step, type TooltipRenderProps } from 'react-joyride';
 import { Check, Copy, Route, X } from 'lucide-react';
 import { Tooltip } from '../../components/ui/tooltip/Tooltip';
+import { useAuth } from '../auth/AuthContext';
+import { environmentParam } from '../auth/useAuthState';
+import { isDemoSession } from '../demo/demo';
+import { guideSteps } from './guide-steps';
+import { useFirstSteps } from './first-steps-api';
 import { tourStops, type StopAction } from './tourStops';
 import './first-access.css';
 
-// Admin 052: a guided tour (react-joyride 3) through the real screens of the Sandbox. It opens by itself
-// once per browser (decision "Start once, in the browser"), in any Sandbox, and "Take the tour" opens it
-// again. It knows no name of the sample: a stop whose target is not on the screen is skipped.
+// Admin 052 and Admin 069: a guided tour (react-joyride 3) through the real screens of the Demo environment.
+// It opens by itself once per browser (Admin 052, "Start once, in the browser") in a workspace with a Demo
+// environment, and goes there first (Admin 069, decision 2); the public demo, which has none, runs it in
+// its Sandbox (Admin 066). The last stop, Skip and Close go to the Sandbox. It knows no name of the
+// sample: a stop whose target is not on the screen is skipped.
 const seenKey = 'admin.first-access-tour.seen';
 
 function seen() {
@@ -37,8 +44,12 @@ async function agentView(label: string) {
   (await waitFor('.agent-views button', element => element.textContent === label))?.click();
 }
 
-// The tour opens the part of the screen that a stop shows: the views of the agent and the side panel of a tool.
+const environmentMenu = () => document.querySelector('summary.admin-environment')?.closest('details');
+
+// The tour opens the part of the screen that a stop shows: the environment selector, the views of the agent
+// and the side panel of a tool.
 const actions: Record<StopAction, () => Promise<void>> = {
+  environments: async () => { await waitFor('summary.admin-environment'); environmentMenu()?.setAttribute('open', ''); },
   'agent-delegation': async () => { closeSidePanel(); await agentView('Delegation and access'); },
   'tool-rules': async () => {
     await agentView('Delegation and access');
@@ -54,11 +65,19 @@ const actions: Record<StopAction, () => Promise<void>> = {
 // The side panel is a modal dialog in the top layer, and the page outside it is inert: on that stop the
 // tooltip renders inside the dialog, and the dialog backdrop replaces the tour overlay.
 const insidePanel = (action?: StopAction) => action === 'tool-rules';
-const steps: Step[] = tourStops.map(({ path: _path, action, code, ...stop }) => ({
+// The stops about the Demo environment show only in a workspace that has one; elsewhere, as in the public
+// demo (Admin 066), the tour keeps its earlier stops, count and last button (Admin 069, decision 3).
+const stopsWithDemo = tourStops;
+const stopsWithoutDemo = tourStops.filter(stop => !stop.demo);
+const stepsOf = (stops: typeof tourStops, last: string): Step[] => stops.map(({ path: _path, action, code, demo: _demo, ...stop }) => ({
   ...stop,
+  // react-joyride 3.2.0 shows a beacon before a targeted stop unless it is skipped.
+  skipBeacon: true,
   ...(insidePanel(action) ? { hideOverlay: true } : {}),
-  data: { code },
+  data: { code, last },
 }));
+const stepsWithDemo = stepsOf(stopsWithDemo, 'Start my setup');
+const stepsWithoutDemo = stepsOf(stopsWithoutDemo, 'Done');
 
 // The command is ready to paste: <MCP URL> becomes the MCP URL that the Harness login card shows.
 function TourCode({ code }: { code: string }) {
@@ -84,28 +103,42 @@ function TourTooltip({ index, size, step, isLastStep, backProps, closeProps, pri
       {isLastStep ? <span /> : <button {...skipProps} className="cp-admin-button cp-admin-button--ghost cp-admin-button--small">Skip tour</button>}
       <div className="tour-tooltip-nav">
         {index > 0 ? <button {...backProps} className="cp-admin-button cp-admin-button--secondary cp-admin-button--small">Back</button> : null}
-        <button {...primaryProps} className="cp-admin-button cp-admin-button--small">{isLastStep ? 'Done' : 'Next'}</button>
+        <button {...primaryProps} className="cp-admin-button cp-admin-button--small">{isLastStep ? (step.data as { last: string }).last : 'Next'}</button>
       </div>
     </div>
   </div>;
 }
 
-export function FirstAccessTour({ sandbox }: { sandbox: boolean }) {
+export function FirstAccessTour() {
   const navigate = useNavigate();
+  const auth = useAuth();
   const [run, setRun] = useState(false);
   const [index, setIndex] = useState(0);
+  // Set when the tour waits for the switch to the Demo environment before its first stop.
+  const [starting, setStarting] = useState(false);
+  const demo = auth.environments.find(environment => environment.name === 'demo');
+  const sandbox = auth.environments.find(environment => environment.name === 'sandbox');
+  const inDemo = auth.environment?.name === 'demo';
+  const publicDemo = isDemoSession(auth.session);
+  const scope = auth.session && auth.workspace && auth.environment && !inDemo
+    ? { userId: auth.session.user.id, tenantId: auth.workspace.tenant_id, environmentId: auth.environment.id } : undefined;
+  const steps = useFirstSteps(scope);
+  const stops = demo ? stopsWithDemo : stopsWithoutDemo;
 
   // Opens the screen of a stop and its part of the screen; returns false when the target is not there.
   async function show(next: number) {
-    const { path, action, target } = tourStops[next];
-    if (`${window.location.pathname}${window.location.search}` !== path) navigate(path);
+    const { path, action, target } = stops[next];
+    if (action !== 'environments') environmentMenu()?.removeAttribute('open');
+    const url = new URL(path, window.location.origin);
+    const params = new URLSearchParams(window.location.search);
+    if (window.location.pathname !== url.pathname || [...url.searchParams].some(([key, value]) => params.get(key) !== value)) navigate(path);
     if (action) await actions[action]();
     return target === 'body' || Boolean(await waitFor(target, undefined, 20));
   }
 
   // Moves to the next stop in a direction, skipping each stop whose target is missing.
   async function go(from: number, step: 1 | -1) {
-    for (let next = from; next >= 0 && next < tourStops.length; next += step) {
+    for (let next = from; next >= 0 && next < stops.length; next += step) {
       if (await show(next)) {
         setIndex(next);
         setRun(true);
@@ -115,17 +148,48 @@ export function FirstAccessTour({ sandbox }: { sandbox: boolean }) {
     end();
   }
 
+  // Starts the tour on the Demo environment of the workspace, or in place when it has none.
+  function start() {
+    if (demo && !inDemo) {
+      auth.chooseEnvironment(demo.id);
+      setStarting(true);
+      return;
+    }
+    void go(0, 1);
+  }
+
+  // The last stop, Skip and Close mark the tour seen and open the Sandbox (Admin 069, decision 2).
   function end() {
     setRun(false);
     markSeen();
+    environmentMenu()?.removeAttribute('open');
+    if (sandbox && auth.environment?.id !== sandbox.id) auth.chooseEnvironment(sandbox.id);
+    if (demo) navigate('/');
   }
 
   useEffect(() => {
-    if (sandbox && !seen()) void go(0, 1);
-    if (!sandbox) setRun(false);
-    // The tour starts by itself only when the Sandbox opens.
+    if (starting && inDemo) {
+      setStarting(false);
+      void go(0, 1);
+    }
+    // go reads the current environment: it runs once the switch to Demo is done.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sandbox]);
+  }, [starting, inDemo]);
+
+  useEffect(() => {
+    if ((demo || publicDemo) && !seen()) start();
+    // The tour starts by itself once, when the workspace with a Demo environment opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [demo?.id, publicDemo]);
+
+  // Admin 069, decision 6: in Sandbox and Production, Take the tour opens the guide of the first steps while a
+  // step is open, and the tour once the five steps are done. In Demo it opens the tour.
+  function takeTheTour() {
+    const open = steps.data ? guideSteps.some(step => !steps.data![step.key]) : !inDemo && !publicDemo;
+    // The address keeps the environment of the screen (Admin bug-002), so the guide is the one of this environment.
+    if (!inDemo && !publicDemo && open) navigate(`/?view=first-steps${auth.environment ? `&${environmentParam}=${auth.environment.name}` : ''}`);
+    else start();
+  }
 
   function onEvent(data: EventData) {
     if (data.status === STATUS.FINISHED || data.status === STATUS.SKIPPED || data.action === ACTIONS.CLOSE) {
@@ -138,13 +202,12 @@ export function FirstAccessTour({ sandbox }: { sandbox: boolean }) {
     }
   }
 
-  if (!sandbox) return null;
   return <>
     <Joyride
-      steps={steps}
+      steps={demo ? stepsWithDemo : stepsWithoutDemo}
       run={run}
       stepIndex={index}
-      {...(insidePanel(tourStops[index].action) ? { portalElement: '.cp-admin-side-panel' } : {})}
+      {...(insidePanel(stops[index]?.action) ? { portalElement: '.cp-admin-side-panel' } : {})}
       continuous
       onEvent={onEvent}
       tooltipComponent={TourTooltip}
@@ -152,7 +215,7 @@ export function FirstAccessTour({ sandbox }: { sandbox: boolean }) {
     />
     {/* Admin 058: bottom left, the height of the footer buttons, with a tour icon. A page with a footer of
         actions (the tool review) gives it a slot, so it shares the line of its buttons. */}
-    {run ? null : <TourSlot><span className="first-access-restart"><Tooltip content="Take the tour"><button type="button" className="cp-admin-button cp-admin-button--secondary first-access-restart-button" aria-label="Take the tour" onClick={() => void go(0, 1)}><Route size={18} aria-hidden="true" /></button></Tooltip></span></TourSlot>}
+    {run ? null : <TourSlot><span className="first-access-restart"><Tooltip content="Take the tour"><button type="button" className="cp-admin-button cp-admin-button--secondary first-access-restart-button" aria-label="Take the tour" onClick={takeTheTour}><Route size={18} aria-hidden="true" /></button></Tooltip></span></TourSlot>}
   </>;
 }
 

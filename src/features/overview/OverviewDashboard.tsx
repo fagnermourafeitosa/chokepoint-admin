@@ -17,9 +17,12 @@ import './overview.css';
 export function OverviewDashboard({
   scope,
   environment,
+  empty = false,
 }: {
   scope: EnvironmentScope;
   environment: string;
+  // Admin 069, decision 6: an environment without an allowed call does not say "All clear for now".
+  empty?: boolean;
 }) {
   const query = useQuery({
     queryKey: [...traceKey(scope), 'overview'],
@@ -35,8 +38,8 @@ export function OverviewDashboard({
       <div className="quick-incident-row overview-status-row">
       <div className="overview-status">
         <span className="overview-status-dot" /> <strong>{environment}</strong>
-        <span>·</span>
-        {inbox.counts.data ? (
+        {empty && inbox.counts.data && !inbox.counts.data.pending ? null : <span>·</span>}
+        {empty && inbox.counts.data && !inbox.counts.data.pending ? null : inbox.counts.data ? (
           <span>
             {inbox.counts.data.pending
               ? `${inbox.counts.data.pending} ${inbox.counts.data.pending === 1 ? 'item needs' : 'items need'} you`
@@ -104,7 +107,7 @@ export function OverviewDashboard({
           </p>
         </>
       ) : null}
-      <AttentionInbox inbox={inbox} headingId="attention-inbox-heading" />
+      <AttentionInbox inbox={inbox} headingId="attention-inbox-heading" empty={empty} />
       {unused ? <UnusedTools scope={scope} onClose={() => setUnused(false)} /> : null}
     </>
   );

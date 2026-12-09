@@ -20,6 +20,7 @@ import type { EnvironmentScope } from '../access/environment-scope';
 import '../identity/identity.css';
 import '../investigate/investigate.css';
 import './mcp.css';
+import { environmentLabel } from '../auth/environments';
 
 export function MCPRegistry({ scope }: { scope: EnvironmentScope }) {
   const [params, setParams] = useSearchParams();
@@ -58,7 +59,7 @@ export function MCPRegistry({ scope }: { scope: EnvironmentScope }) {
   const reviewBack = returnTo ?? '/access/integrations?type=custom';
   if ((review === 'server' && selectedId && kind === 'custom') || review === 'new') return <CustomToolReview key={selectedId ?? 'new'} scope={scope} serverId={review === 'server' ? selectedId : undefined} initialTool={reviewTool} enable={params.get('enable') === '1'} backTo={reviewBack} backLabel={reviewLabel} onSaved={saved} />;
   // Admin 059: the External apps tab, and the configuration page of an app.
-  if (kind === 'external' && params.get('app') === 'slack') return <SlackConfigPage scope={scope} workspace={auth.workspace?.name ?? ''} environment={auth.environment?.name === 'production' ? 'Production' : 'Sandbox'} onDone={() => setParams({ type: 'external' })} />;
+  if (kind === 'external' && params.get('app') === 'slack') return <SlackConfigPage scope={scope} workspace={auth.workspace?.name ?? ''} environment={environmentLabel(auth.environment?.name ?? 'sandbox')} onDone={() => setParams({ type: 'external' })} />;
   if (kind === 'external') return <ExternalApps scope={scope} onTab={t => setParams({ type: t })} />;
   if (kind === 'identity') return <IdentityRegistry scope={scope} onTab={t => setParams({ type: t })} />;
   const servers = registry.servers;

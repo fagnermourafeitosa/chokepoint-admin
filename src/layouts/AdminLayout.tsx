@@ -43,8 +43,8 @@ export function AdminLayout() {
         {/* Admin 066: the read-only notice of the public demo. */}
         <DemoNotice />
         <Outlet />
-        {/* Admin 052: the guided tour of the Sandbox. */}
-        <FirstAccessTour sandbox={environment === 'Sandbox'} />
+        {/* Admin 052 and Admin 069: the guided tour of the Demo environment. */}
+        <FirstAccessTour />
       </div>
     </AdminEnvironmentContext.Provider>
   );

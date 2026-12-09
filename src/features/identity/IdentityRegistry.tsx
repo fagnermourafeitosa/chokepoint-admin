@@ -14,6 +14,7 @@ import { IdentityConnectionForm } from './IdentityConnectionForm';
 import { useIdentityConnections } from './useIdentityConnections';
 import { IntegrationTabs, type IntegrationType } from '../externalapps/IntegrationTabs';
 import './identity.css';
+import { environmentLabel } from '../auth/environments';
 // The count of people waiting for approval on a Generic OIDC connection (Admin 065 Solution 4).
 function PendingBadge({ scope, connection }: { scope: EnvironmentScope; connection: IdentityConnection }) {
  const pending = useQuery({ queryKey: [...identityKey(scope), 'people', connection.id, 'pending'], queryFn: ({ signal }) => identityApi.people(scope, connection.id, { status: 'pending' }, signal), retry: false });
@@ -51,7 +52,7 @@ export function IdentityRegistry({ scope, onTab }: { scope: EnvironmentScope; on
   </tr>)}</tbody></table></div> : <EmptyState icon={Shield} title={search || status !== 'all' ? 'No matching connections' : 'No identity providers yet'} description={search || status !== 'all' ? 'Try another name, issuer or status.' : 'Connect your identity provider to verify users in incoming MCP requests.'} />}
   {registry.hasNextPage ? <button className="cp-admin-button cp-admin-button--secondary" disabled={registry.isFetchingNextPage} onClick={() => void registry.fetchNextPage()}>{registry.isFetchingNextPage ? 'Loading…' : 'Load more connections'}</button> : null}
   {registry.isFetchNextPageError ? <p role="alert">Could not load more connections. Retry with Load more connections.</p> : null}
-  <p className="mcp-footnote cp-admin-muted">Connections apply only to {auth.workspace?.name} / {auth.environment?.name === 'production' ? 'Production' : 'Sandbox'}. Configuration checks verify issuer metadata and public keys.</p>
+  <p className="mcp-footnote cp-admin-muted">Connections apply only to {auth.workspace?.name} / {environmentLabel(auth.environment?.name ?? 'sandbox')}. Configuration checks verify issuer metadata and public keys.</p>
   {registry.deleting ? <Dialog title="Delete identity connection" onClose={() => { if (!registry.pending) registry.setDeleting(null); }}><div className="admin-dialog-body"><p>Delete “{registry.deleting.name}”? New requests can no longer use this connection.</p>{registry.error ? <p role="alert">{registry.error}</p> : null}</div><div className="admin-dialog-actions"><button className="cp-admin-button cp-admin-button--secondary" disabled={registry.pending} onClick={() => registry.setDeleting(null)}>Cancel</button><button className="cp-admin-button cp-admin-button--danger" disabled={registry.pending} onClick={() => void registry.remove()}>{registry.pending ? 'Deleting…' : 'Delete connection'}</button></div></Dialog> : null}
  </section>;
 }

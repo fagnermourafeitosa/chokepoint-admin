@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react';
 import { Check } from 'lucide-react';
 import './preparing-steps.css';
 
-// Admin 052: while the first workspace is created, its steps appear one by one. The timing is simulated:
+// Admin 052 and Admin 069: while the first workspace is created, its steps appear one by one. The timing is simulated:
 // the creation is one request. The screen stays at least preparingMillis, also when the creation is faster.
-const steps = ['Creating the workspace', 'Setting up Sandbox and Production', 'Preparing the Sandbox', 'Opening the Admin'] as const;
+const steps = ['Creating the workspace', 'Setting up your environments', 'Preparing the Demo environment', 'Opening the Admin'] as const;
 const stepMillis = 900;
 export const preparingMillis = steps.length * stepMillis;
 
