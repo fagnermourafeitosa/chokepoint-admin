@@ -1,0 +1,3 @@
+.code-block { position: relative; }
+.code-block .identity-code { margin: 0; padding-right: var(--cp-admin-space-8); }
+.code-block .relation-icon-button { position: absolute; top: var(--cp-admin-space-2); right: var(--cp-admin-space-2); color: var(--cp-admin-color-code-text); }

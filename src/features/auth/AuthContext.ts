@@ -3,7 +3,7 @@ import { createContext, useContext } from "react";
 // Implementation Decision 16, read by Admin 070.
 export type WorkspacePermissions = { can_manage: boolean; can_edit: boolean; can_view: boolean; can_view_dashboard: boolean };
 export type Workspace = { tenant_id: string; name: string; permissions: WorkspacePermissions; created_at?: string };
-export type EnvironmentRecord = { id: string; name: "sandbox" | "production" };
+export type EnvironmentRecord = { id: string; name: "sandbox" | "production" | "demo" };
 export type Session = {
   user: { id: string; display_name: string; email?: string; can_create_workspace?: boolean };
   csrf_token: string;

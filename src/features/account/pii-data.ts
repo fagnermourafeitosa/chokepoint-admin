@@ -1,13 +1,12 @@
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { agentApi, type AgentRecord, type AgentScope } from '../access/agent-api';
+import { byEnvironmentOrder } from '../auth/environments';
 import type { EnvironmentRecord } from '../auth/AuthContext';
 import { barricadeApi, barricadeKey, entityTypesKey } from './barricade-api';
 
 // Admin 063: the data of the PII Policies screens.
 
-export const environmentLabel = (name: string) => (name === 'production' ? 'Production' : 'Sandbox');
-// Production first: it is where the agents of the company run.
-export const byProduction = (a: EnvironmentRecord, b: EnvironmentRecord) => (a.name === b.name ? 0 : a.name === 'production' ? -1 : 1);
+export { environmentLabel } from '../auth/environments';
 export const environmentsKey = (tenantId: string) => ['account', 'barricade', 'environments', tenantId] as const;
 
 export function useCatalog() {
@@ -31,7 +30,7 @@ export function useEnvironmentAgents(scope: AgentScope | undefined) {
   });
 }
 
-export type EnvironmentPii = { id: string; name: string; enabled: boolean | undefined };
+export type EnvironmentPii = { id: string; name: EnvironmentRecord['name']; enabled: boolean | undefined };
 
 // The PII filter of each environment of each workspace (Admin 063, item 14): the Barricade selects
 // show it as a dot and the workspaces list as switches. A workspace is on while one of its
@@ -43,7 +42,7 @@ export function useWorkspacesPii(tenantIds: string[]) {
       queryFn: ({ signal }: { signal: AbortSignal }) => barricadeApi.environments(tenantId, signal),
     })),
   });
-  const pairs = tenantIds.flatMap((tenantId, i) => [...(environments[i]?.data?.items ?? [])].sort(byProduction).map(env => ({ tenantId, env })));
+  const pairs = tenantIds.flatMap((tenantId, i) => [...(environments[i]?.data?.items ?? [])].sort(byEnvironmentOrder).map(env => ({ tenantId, env })));
   const settings = useQueries({
     queries: pairs.map(({ tenantId, env }) => ({
       queryKey: barricadeKey(tenantId, env.id),

@@ -50,3 +50,6 @@
 
 /* Admin 058: the lethal trifecta flags of a server, one under the other. */
 .mcp-trifecta { display: grid; justify-items: start; gap: var(--cp-admin-space-1); }
+/* Admin 069, decision 9: the quick setup per framework, under the three values of the token. */
+.chokepoint-quick-setup { display: grid; gap: var(--cp-admin-space-2); }
+.chokepoint-quick-setup p { margin: 0; }

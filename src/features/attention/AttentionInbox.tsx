@@ -12,7 +12,8 @@ import { contextLines, noteLine, subjectLine, targetPath } from './targets';
 import type { useInbox } from './useAttention';
 import { QueryError, TracePager, utcTime } from '../investigate/TraceUI';
 type Inbox = ReturnType<typeof useInbox>;
-export function AttentionInbox({ inbox, headingId }: { inbox: Inbox; headingId: string }) {
+// empty: an environment without an allowed call does not say "All clear for now" (Admin 069, decision 6).
+export function AttentionInbox({ inbox, headingId, empty = false }: { inbox: Inbox; headingId: string; empty?: boolean }) {
   const navigate = useNavigate();
   const client = useQueryClient();
   const { scope, list, counts, category, type, page, status } = inbox;
@@ -26,7 +27,7 @@ export function AttentionInbox({ inbox, headingId }: { inbox: Inbox; headingId: 
     navigate(path);
   }
   return <section className="cp-admin-panel attention-inbox" aria-labelledby={headingId}>
-    <header className="attention-inbox-header"><div><span className="attention-kicker">Inbox</span><h2 id={headingId}>{counts.data ? counts.data.pending === 0 ? 'All clear for now' : `${counts.data.pending} ${counts.data.pending === 1 ? 'item needs' : 'items need'} attention` : 'Items that need attention'}</h2></div>
+    <header className="attention-inbox-header"><div><span className="attention-kicker">Inbox</span><h2 id={headingId}>{counts.data ? counts.data.pending === 0 ? (empty ? 'Items that need attention' : 'All clear for now') : `${counts.data.pending} ${counts.data.pending === 1 ? 'item needs' : 'items need'} attention` : 'Items that need attention'}</h2></div>
       <div className="attention-filters"><SelectMenu group="inbox-filters" label="Filter by status" value={status} onChange={v => inbox.setStatus(v as StatusFilter)} options={[{ value: 'active', label: 'Open and reviewed' }, { value: 'open', label: 'Open' }, { value: 'reviewed', label: 'Reviewed' }, { value: 'resolved', label: 'Resolved' }, { value: 'all', label: 'All statuses' }]} /><SelectMenu group="inbox-filters" label="Filter by severity" value={inbox.severity} onChange={v => inbox.setSeverity(v as SeverityFilter)} options={[{ value: 'all', label: 'All severities' }, { value: 'high', label: 'High' }, { value: 'medium', label: 'Medium' }, { value: 'low', label: 'Low' }]} /><SelectMenu group="inbox-filters" label="Filter by type" value={type} onChange={v => inbox.setType(v as SignalType | 'all')} options={[{ value: 'all', label: 'All types' }, ...types.map(k => ({ value: k, label: signalTypeLabels[k] }))]} /></div>
     </header>
     {/* Admin 061: one tab per category (Backend 100), with its open count; All is the default. */}

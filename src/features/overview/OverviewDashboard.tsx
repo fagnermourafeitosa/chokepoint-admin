@@ -18,11 +18,14 @@ export function OverviewDashboard({
   scope,
   environment,
   full,
+  empty = false,
 }: {
   scope: EnvironmentScope;
   environment: string;
   // Admin 070: false for a member, who sees the dashboard only (can_view_dashboard).
   full: boolean;
+  // Admin 069, decision 6: an environment without an allowed call does not say "All clear for now".
+  empty?: boolean;
 }) {
   const query = useQuery({
     queryKey: [...traceKey(scope), 'overview'],
@@ -38,7 +41,7 @@ export function OverviewDashboard({
       <div className="quick-incident-row overview-status-row">
       <div className="overview-status">
         <span className="overview-status-dot" /> <strong>{environment}</strong>
-        {!full ? null : <><span>·</span>
+        {!full || (empty && inbox.counts.data && !inbox.counts.data.pending) ? null : <><span>·</span>
         {inbox.counts.data ? (
           <span>
             {inbox.counts.data.pending
@@ -108,7 +111,7 @@ export function OverviewDashboard({
           </p>
         </>
       ) : null}
-      {full ? <AttentionInbox inbox={inbox} headingId="attention-inbox-heading" /> : null}
+      {full ? <AttentionInbox inbox={inbox} headingId="attention-inbox-heading" empty={empty} /> : null}
       {unused ? <UnusedTools scope={scope} full={full} onClose={() => setUnused(false)} /> : null}
     </>
   );

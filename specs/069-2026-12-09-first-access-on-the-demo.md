@@ -4,7 +4,7 @@
 - **Specification ID**: 069
 - **Date**: 2026-12-09
 - **Slug**: first-access-on-the-demo
-- **Status**: In Progress
+- **Status**: Implemented
 - **Owner**: Admin — Overview, onboarding, account area
 - **Related Specification**: [052 — First-access Onboarding](052-2026-11-12-first-access-onboarding.md) (superseded in part), [051 — Account Area](051-2026-11-11-account-area.md), [Backend 117 — Demo Environment of the First Workspace](../../backend/specs/117-2026-12-09-demo-environment-of-the-first-workspace.md), [Backend 085 — First-workspace Sample](../../backend/specs/085-2026-11-12-first-workspace-sample.md), [070 — Workspace Permissions in the Admin](070-2026-12-09-workspace-permissions.md), [029 — Agent Identity and Chokepoint Token Setup](029-2026-10-31-agent-identity-and-chokepoint-token-setup.md)
 - **Visual reference**: prototype [`specs/prototypes/069-2026-12-09-first-access-on-the-demo/`](prototypes/069-2026-12-09-first-access-on-the-demo/), pages `/prototype/tour` (the tour, animated), `/prototype/demo-tour` (its stops side by side), `/prototype/first-steps`, `/prototype/first-call` and `/prototype/first-server`

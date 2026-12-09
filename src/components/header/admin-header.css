@@ -26,3 +26,7 @@
 .admin-workspace { border-radius: var(--cp-admin-radius-control); }
 .admin-profile { display: grid; gap: var(--cp-admin-space-2); padding: var(--cp-admin-space-3); font-size: var(--cp-admin-type-small); white-space: nowrap; }
 .admin-profile span { color: var(--cp-admin-color-text-muted); }
+/* Admin 069, decision 4: Demo reads as secondary in the list of environments, and a separator sets
+   "Manage environments…" apart from them. */
+.admin-environment-demo:not([aria-pressed="true"]) { color: var(--cp-admin-color-text-muted); }
+.admin-dropdown-separator { height: 1px; margin: var(--cp-admin-space-1) 0; background: var(--cp-admin-color-border); }

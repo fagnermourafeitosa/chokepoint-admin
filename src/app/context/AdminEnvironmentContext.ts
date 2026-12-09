@@ -1,4 +1,5 @@
 import { createContext } from 'react';
-export type Environment = 'Sandbox' | 'Production';
+import type { EnvironmentLabel } from '../../features/auth/environments';
+export type Environment = EnvironmentLabel;
 
 export const AdminEnvironmentContext = createContext<Environment | null>(null);

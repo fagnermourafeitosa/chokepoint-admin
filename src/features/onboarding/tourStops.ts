@@ -1,7 +1,7 @@
-// The stops of the first-access tour (Admin 052). Each stop shows a part of a real screen of the Sandbox.
-// The tour knows no name of the sample: a stop whose target is not on the screen is skipped.
+// The stops of the first-access tour (Admin 052, Admin 069). Each stop shows a part of a real screen of the
+// Demo environment. The tour knows no name of the sample: a stop whose target is not on the screen is skipped.
 
-export type StopAction = 'agent-delegation' | 'tool-rules' | 'agent-identity' | 'agent-sessions';
+export type StopAction = 'environments' | 'agent-delegation' | 'tool-rules' | 'agent-identity' | 'agent-sessions';
 
 export type TourStop = {
   // Path of the Admin screen, with its query.
@@ -15,21 +15,30 @@ export type TourStop = {
   content: string;
   // Commands that the tooltip shows as code.
   code?: string;
+  // A stop about the Demo environment: skipped when the tour runs elsewhere, as in the public demo (Admin 066).
+  demo?: boolean;
+  // The stop that leads to the person's own setup: skipped for a person who cannot edit the workspace (Admin 069, decision 11).
+  setup?: boolean;
 };
 
 export const tourStops: TourStop[] = [
   {
     path: '/',
-    target: 'body',
-    placement: 'center',
-    title: 'Your Sandbox is ready',
-    content: 'Take a look at its identity providers, MCP servers, context sources, agents, rules and calls.',
+    // The panel of the open environment selector (Admin 069, decision 3).
+    target: 'details:has(> summary.admin-environment) .admin-dropdown-panel',
+    placement: 'bottom',
+    action: 'environments',
+    demo: true,
+    title: 'Three environments',
+    content: 'Demo has examples to explore. Sandbox is for trying your own setup. Production is for your real setup.',
   },
   {
     path: '/',
-    target: '.admin-environment',
-    title: 'Sandbox and Production',
-    content: 'Try things in Sandbox. Production is for your real setup.',
+    target: 'body',
+    placement: 'center',
+    demo: true,
+    title: 'Your workspace',
+    content: 'You are in the Demo environment of your workspace. It already has an identity provider, an MCP server, an agent with rules, and calls.',
   },
   {
     path: '/access/integrations?type=identity',
@@ -81,11 +90,11 @@ export const tourStops: TourStop[] = [
     target: '[aria-label="Harness login"]',
     placement: 'top',
     action: 'agent-identity',
-    title: 'Set up Claude Code',
-    content: 'Add the server in your terminal. Then open Claude Code, run /mcp and log in with your identity provider.',
+    title: 'Try it from Claude Code',
+    content: 'Add the server in your terminal, run /mcp and log in as ana, password 123. A refund of 300 passes; one of 800 is denied.',
     // --client-id sends the Claude Code client metadata URL. Without it, Claude Code tries dynamic client
     // registration, which the platform does not offer (dev-infra/functional-tests/harness-cli.md).
-    code: 'claude mcp add --transport http --client-id https://claude.ai/oauth/claude-code-client-metadata agent <MCP URL>',
+    code: 'claude mcp add --transport http --client-id https://claude.ai/oauth/claude-code-client-metadata billing <MCP URL>',
   },
   {
     path: '/access',
@@ -102,6 +111,15 @@ export const tourStops: TourStop[] = [
     placement: 'bottom',
     offset: 24,
     title: 'Calls',
-    content: 'Each call of an agent, allowed or denied, with the rule that applied. Your calls from Claude Code show here too.',
+    content: 'Each call of an agent, allowed or denied, with the rule that applied. Your calls show here too.',
+  },
+  {
+    path: '/',
+    target: 'body',
+    placement: 'center',
+    demo: true,
+    setup: true,
+    title: 'Now your setup',
+    content: 'Your environments start empty. Start with your first MCP server.',
   },
 ];
