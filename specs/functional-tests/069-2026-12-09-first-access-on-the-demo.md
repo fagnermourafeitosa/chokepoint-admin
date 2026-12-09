@@ -78,6 +78,14 @@ scenarios:
     expected:
       - The dashboard without the Inbox and the quick incident; no guide of the first steps, no tour and no Take the tour button; no Manage environments… in the environment selector
     last_run: { date: 2026-12-09, result: pass, notes: "Sandbox and Demo show the dashboard only (Demo shows the sample calls, so its link to the workspace reaches the member); the header has Overview only; no tour even with the seen flag cleared, no Take the tour, no Manage environments…" }
+  - id: S10
+    title: A viewer's tour ends with Done
+    criteria: [1]
+    steps:
+      - Make the seed user member a viewer of Acme; open the Admin with the tour not seen; go through every stop
+    expected:
+      - The tour opens by itself on Demo with 11 stops, without "Now your setup"; the last button is Done; it opens the Sandbox with the full Overview, not the guide
+    last_run: { date: 2026-12-09, result: pass, notes: "" }
 ---
 
 # Functional test: First Access on the Demo
