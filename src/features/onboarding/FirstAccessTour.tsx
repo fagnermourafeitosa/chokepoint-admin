@@ -7,7 +7,7 @@ import { Tooltip } from '../../components/ui/tooltip/Tooltip';
 import { useAuth } from '../auth/AuthContext';
 import { environmentParam } from '../auth/useAuthState';
 import { isDemoSession } from '../demo/demo';
-import { canView } from '../auth/permissions';
+import { canEdit, canView } from '../auth/permissions';
 import { guideSteps } from './guide-steps';
 import { useFirstSteps } from './first-steps-api';
 import { tourStops, type StopAction } from './tourStops';
@@ -124,7 +124,9 @@ export function FirstAccessTour() {
   // Admin 070: the stops and the guide are screens of Access and Investigate, which a member (no can_view)
   // does not open, so a member has no tour.
   const viewer = canView(auth.workspace);
-  const scope = viewer && auth.session && auth.workspace && auth.environment && !inDemo
+  // The guide is for a person who can edit (Admin 069 with Admin 070); a viewer takes the tour.
+  const editor = canEdit(auth.workspace);
+  const scope = editor && auth.session && auth.workspace && auth.environment && !inDemo
     ? { userId: auth.session.user.id, tenantId: auth.workspace.tenant_id, environmentId: auth.environment.id } : undefined;
   const steps = useFirstSteps(scope);
   const stops = demo ? stopsWithDemo : stopsWithoutDemo;
@@ -189,9 +191,9 @@ export function FirstAccessTour() {
   // Admin 069, decision 6: in Sandbox and Production, Take the tour opens the guide of the first steps while a
   // step is open, and the tour once the five steps are done. In Demo it opens the tour.
   function takeTheTour() {
-    const open = steps.data ? guideSteps.some(step => !steps.data![step.key]) : !inDemo && !publicDemo;
+    const open = steps.data ? guideSteps.some(step => !steps.data![step.key]) : editor && !inDemo && !publicDemo;
     // The address keeps the environment of the screen (Admin bug-002), so the guide is the one of this environment.
-    if (!inDemo && !publicDemo && open) navigate(`/?view=first-steps${auth.environment ? `&${environmentParam}=${auth.environment.name}` : ''}`);
+    if (editor && !inDemo && !publicDemo && open) navigate(`/?view=first-steps${auth.environment ? `&${environmentParam}=${auth.environment.name}` : ''}`);
     else start();
   }
 

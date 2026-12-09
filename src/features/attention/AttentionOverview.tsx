@@ -1,7 +1,7 @@
 import { useSearchParams } from 'react-router';
 import { OverviewDashboard } from '../overview/OverviewDashboard';
 import { useAuth } from '../auth/AuthContext';
-import { canView } from '../auth/permissions';
+import { canEdit, canView } from '../auth/permissions';
 import type { EnvironmentScope } from '../access/environment-scope';
 import { Loader } from '../../components/ui/loader/Loader';
 import { useFirstSteps } from '../onboarding/first-steps-api';
@@ -10,13 +10,14 @@ import { FirstStepsGuide } from '../onboarding/FirstStepsGuide';
 // Admin 069, decision 6: an environment is empty until it has its first allowed call. Until then, Sandbox and
 // Production show the guide of the first steps in place of the Overview; "Dashboard" opens the Overview
 // (?view=dashboard). Demo never shows the guide. When the state cannot be read, the Overview shows.
-// Admin 070: the guide reads the records of Access and leads to its screens, so a member (no can_view) sees
-// the dashboard only, without the Inbox and the quick incident.
+// Admin 070: a member (no can_view) sees the dashboard only, without the Inbox and the quick incident. The
+// steps of the guide create records, so only a person who can edit sees it; a viewer, the public demo
+// included, sees the full dashboard as before.
 export function AttentionOverview({ scope }: { scope: EnvironmentScope }) {
   const auth = useAuth();
   const [params, setParams] = useSearchParams();
   const full = canView(auth.workspace);
-  const guided = full && auth.environment?.name !== 'demo';
+  const guided = canEdit(auth.workspace) && auth.environment?.name !== 'demo';
   const steps = useFirstSteps(guided ? scope : undefined);
   const empty = guided && steps.data ? !steps.data.first_call : false;
   if (guided && steps.isPending) return <Loader>Loading this environment…</Loader>;
