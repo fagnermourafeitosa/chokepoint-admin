@@ -68,9 +68,12 @@ const actions: Record<StopAction, () => Promise<void>> = {
 const insidePanel = (action?: StopAction) => action === 'tool-rules';
 // The stops about the Demo environment show only in a workspace that has one; elsewhere, as in the public
 // demo (Admin 066), the tour keeps its earlier stops, count and last button (Admin 069, decision 3).
+// A person who cannot edit the workspace has no setup to start: the tour leaves out the setup stop and
+// ends with Done (Admin 069, decision 11).
 const stopsWithDemo = tourStops;
+const stopsWithDemoToView = tourStops.filter(stop => !stop.setup);
 const stopsWithoutDemo = tourStops.filter(stop => !stop.demo);
-const stepsOf = (stops: typeof tourStops, last: string): Step[] => stops.map(({ path: _path, action, code, demo: _demo, ...stop }) => ({
+const stepsOf = (stops: typeof tourStops, last: string): Step[] => stops.map(({ path: _path, action, code, demo: _demo, setup: _setup, ...stop }) => ({
   ...stop,
   // react-joyride 3.2.0 shows a beacon before a targeted stop unless it is skipped.
   skipBeacon: true,
@@ -78,6 +81,7 @@ const stepsOf = (stops: typeof tourStops, last: string): Step[] => stops.map(({ 
   data: { code, last },
 }));
 const stepsWithDemo = stepsOf(stopsWithDemo, 'Start my setup');
+const stepsWithDemoToView = stepsOf(stopsWithDemoToView, 'Done');
 const stepsWithoutDemo = stepsOf(stopsWithoutDemo, 'Done');
 
 // The command is ready to paste: <MCP URL> becomes the MCP URL that the Harness login card shows.
@@ -129,7 +133,7 @@ export function FirstAccessTour() {
   const scope = editor && auth.session && auth.workspace && auth.environment && !inDemo
     ? { userId: auth.session.user.id, tenantId: auth.workspace.tenant_id, environmentId: auth.environment.id } : undefined;
   const steps = useFirstSteps(scope);
-  const stops = demo ? stopsWithDemo : stopsWithoutDemo;
+  const stops = !demo ? stopsWithoutDemo : editor ? stopsWithDemo : stopsWithDemoToView;
 
   // Opens the screen of a stop and its part of the screen; returns false when the target is not there.
   async function show(next: number) {
@@ -210,7 +214,7 @@ export function FirstAccessTour() {
 
   return <>
     <Joyride
-      steps={demo ? stepsWithDemo : stepsWithoutDemo}
+      steps={!demo ? stepsWithoutDemo : editor ? stepsWithDemo : stepsWithDemoToView}
       run={run}
       stepIndex={index}
       {...(insidePanel(stops[index]?.action) ? { portalElement: '.cp-admin-side-panel' } : {})}

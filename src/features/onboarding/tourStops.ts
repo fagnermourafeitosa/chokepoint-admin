@@ -17,6 +17,8 @@ export type TourStop = {
   code?: string;
   // A stop about the Demo environment: skipped when the tour runs elsewhere, as in the public demo (Admin 066).
   demo?: boolean;
+  // The stop that leads to the person's own setup: skipped for a person who cannot edit the workspace (Admin 069, decision 11).
+  setup?: boolean;
 };
 
 export const tourStops: TourStop[] = [
@@ -116,6 +118,7 @@ export const tourStops: TourStop[] = [
     target: 'body',
     placement: 'center',
     demo: true,
+    setup: true,
     title: 'Now your setup',
     content: 'Your environments start empty. Start with your first MCP server.',
   },
