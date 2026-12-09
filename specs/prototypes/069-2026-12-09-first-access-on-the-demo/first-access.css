@@ -1,0 +1,39 @@
+/* Admin 069 prototype: the guide of the first steps, the demo notice for a person, the tour stops and the
+   quick setup of the first MCP server. Design-system tokens only. */
+.first-steps-page, .first-access-demo, .first-server-page { display: grid; gap: var(--cp-admin-space-4); }
+.first-steps-status { margin-bottom: var(--cp-admin-space-2); }
+
+.first-steps { padding: var(--cp-admin-space-5); }
+.first-steps-header { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--cp-admin-space-4); }
+.first-steps-header p { margin: var(--cp-admin-space-1) 0 0; }
+.first-steps-title { margin: var(--cp-admin-space-1) 0 0; font-size: var(--cp-admin-type-lead); font-weight: var(--cp-admin-weight-semibold); }
+.first-steps-header-actions { display: flex; align-items: center; gap: var(--cp-admin-space-2); flex: none; }
+.first-steps-list { list-style: none; margin: var(--cp-admin-space-4) 0 0; padding: 0; display: grid; }
+.first-steps-item { display: grid; grid-template-columns: 2rem 1fr auto; align-items: center; gap: var(--cp-admin-space-4); padding: var(--cp-admin-space-3) 0; border-top: 1px solid var(--cp-admin-color-border-muted, var(--cp-admin-color-border)); }
+.first-steps-number { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border: var(--cp-admin-border-width) solid var(--cp-admin-color-border); border-radius: var(--cp-admin-radius-sm); font-family: var(--cp-admin-font-mono); font-weight: var(--cp-admin-weight-semibold); }
+.first-steps-item[data-state="done"] .first-steps-number { background: var(--cp-admin-color-success-bg); color: var(--cp-admin-color-success); border-color: var(--cp-admin-color-success); }
+.first-steps-item[data-state="next"] .first-steps-text strong { color: var(--cp-admin-color-text-muted); }
+.first-steps-text { display: grid; gap: .125rem; min-width: 0; }
+.first-steps-action { justify-self: end; }
+.first-steps-states { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cp-admin-space-1); font-size: var(--cp-admin-type-small); }
+
+.first-access-demo-notice { align-items: center; }
+.first-access-demo-notice > div { flex: 1; }
+.first-access-demo-body { display: grid; grid-template-columns: 18rem 1fr; gap: var(--cp-admin-space-6); align-items: start; }
+.first-access-section-title { margin: 0 0 var(--cp-admin-space-1); font-size: var(--cp-admin-type-lead); font-weight: var(--cp-admin-weight-semibold); }
+.first-access-menu { display: grid; margin-top: var(--cp-admin-space-3); padding: var(--cp-admin-space-2); border: var(--cp-admin-border-width) solid var(--cp-admin-color-border); border-radius: var(--cp-admin-radius-panel); background: var(--cp-admin-color-surface); box-shadow: var(--cp-admin-shadow-panel); }
+.first-access-menu-new { display: flex; align-items: center; gap: var(--cp-admin-space-2); flex-wrap: wrap; }
+.first-access-stops { list-style: none; margin: var(--cp-admin-space-3) 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr)); gap: var(--cp-admin-space-4); }
+.first-access-stops li { display: grid; gap: var(--cp-admin-space-1); align-content: start; }
+
+.first-server-dialog { position: static; margin: 0 auto; max-height: none; }
+.first-server-setup { display: grid; gap: var(--cp-admin-space-2); }
+.first-server-code { position: relative; }
+.first-server-code .relation-icon-button { color: var(--cp-admin-color-code-text); position: absolute; top: var(--cp-admin-space-2); right: var(--cp-admin-space-2); }
+/* The quick setup replaces the collapsed "Example: FastMCP" of the token setup. */
+.first-server-dialog .chokepoint-token-setup .identity-more { display: none; }
+.first-call-steps { margin: 0; padding-left: 1.25rem; display: grid; gap: var(--cp-admin-space-3); }
+.first-call-steps li { display: grid; gap: var(--cp-admin-space-2); }
+.first-access-menu-separator { height: 1px; margin: var(--cp-admin-space-1) 0; background: var(--cp-admin-color-border); }
+/* Demo reads as secondary in the environment list (user, 2026-12-09). */
+.first-access-demo-option { color: var(--cp-admin-color-text-muted); }
