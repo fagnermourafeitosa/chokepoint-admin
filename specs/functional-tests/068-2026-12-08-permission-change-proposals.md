@@ -46,7 +46,7 @@ scenarios:
     last_run:
       date: 2026-12-08
       result: passed
-      notes: "Another save while the review was open: 409, the text of a change by another administrator with Reload, nothing applied; a discard while the review was open: 409, nothing applied; a consent revoked while the review was open: 409 stale_plan, the new change list, the same proposal approved on retry (revision 22). The first run found that an approval carried only the revision and approved a replaced proposal; fixed by sending proposed_at (Backend 115 Implementation Decision 19, Admin 068 Implementation Decision 13). The refusal text shows twice, in the panel and in the editor, as before this specification."
+      notes: "Another save while the review was open: 409, the text of a change by another administrator with Reload, nothing applied; a discard while the review was open: 409, nothing applied; a consent revoked while the review was open: 409 stale_plan, the new change list, the same proposal approved on retry (revision 22). The first run found that an approval carried only the revision and approved a replaced proposal; fixed by sending proposed_at (Backend 115 Implementation Decision 19, Admin 068 Implementation Decision 13). Second run after Implementation Decisions 14 and 15: each refusal shows once, in the review panel; a tuple removed in OpenFGA while the review was open gave a stale plan whose panel listed \"Tool list_refunds on Acme Billing. At the review: removes it. Now: leaves it as is.\", and the retry was approved (revision 24)."
   - id: S4
     title: The history reads as what took effect
     criteria: [5]
