@@ -109,7 +109,7 @@ export function HarnessAccess({ doc, scope, agentName, onChange }: { doc: Doc; s
             : `${name} is read again at a harness refresh when the groups of the person were last read more than one hour ago. A person removed from every group above then loses the consent and their machines. To cut access now, block the person.`}</p>
         </> : null}
       </>}
-    <div className="relation-field"><span className="relation-label">Blocked · {blocked.length}{tip('A blocked person can not use this agent, whatever their groups or consent. Blocking revokes their machines at once when you publish.')}</span>
+    <div className="relation-field"><span className="relation-label">Blocked · {blocked.length}{tip('A blocked person can not use this agent, whatever their groups or consent. Blocking revokes their machines at once when the proposal is approved.')}</span>
       {blocked.length ? <ul className="harness-list">{blocked.map(b => <li key={b.subject}><Ban size={15} aria-hidden="true" /><div><strong>{subjectName(b.subject)}</strong><small>{b.subject}{b.reason ? ` · ${b.reason}` : ''}</small></div>
         <button type="button" className="rule-switch" onClick={() => onChange({ ...doc, blocked: doc.blocked.filter(x => !(x.issuer === issuer && x.subject === b.subject)) })}>Unblock</button></li>)}</ul> : <p className="cp-admin-muted">Nobody is blocked.</p>}
       <div className="harness-add"><SelectMenu label="Person to block" block value={pick} onChange={setPick} options={[{ value: '', label: 'Choose a person…' }, ...candidates.map(d => ({ value: d.subject, label: d.name }))]} />

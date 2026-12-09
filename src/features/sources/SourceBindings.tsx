@@ -81,8 +81,8 @@ export function SourceBindings({ source, scope, actions }: { source: Source; sco
     {review?.action === 'retire' && reviewed ? <ConfirmDialog title="Turn off these trusted attributes?" confirmLabel="Turn off" busyLabel="Turning off…" busy={actions.busy || dependencies.isPending} error={dependencies.isError ? 'Could not check which rules read them. Close and try again.' : undefined} onConfirm={() => { if (!dependencies.isError && !dependencies.isPending) void change(reviewed, 'retire'); }} onClose={() => setReview(undefined)}>
       <p><strong>{reviewed.approved?.name}</strong> stops supplying {reviewed.approved?.attributes.map(a => a.name).join(', ')} to <code>{reviewed.approved?.tool_name}</code>.</p>
       {dependencies.isPending ? <p role="status">Checking which rules read them…</p>
-        : rules.length ? <Notice tone="warning" title="These published rules read them and will deny every call"><ul>{rules.map(r => <li key={`${r.agent_id}:${r.policy_id}`}>{r.agent_name} · {r.policy_name}</li>)}</ul></Notice>
-        : dependencies.isSuccess ? <p className="cp-admin-muted">No published rule reads them.</p> : null}
+        : rules.length ? <Notice tone="warning" title="These rules in effect read them and will deny every call"><ul>{rules.map(r => <li key={`${r.agent_id}:${r.policy_id}`}>{r.agent_name} · {r.policy_name}</li>)}</ul></Notice>
+        : dependencies.isSuccess ? <p className="cp-admin-muted">No rule in effect reads them.</p> : null}
     </ConfirmDialog> : null}
   </section>;
 }

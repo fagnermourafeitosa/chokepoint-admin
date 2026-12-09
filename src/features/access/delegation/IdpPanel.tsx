@@ -55,7 +55,7 @@ export function SubjectList({ issuer, kinds, chosen, blocked, onSet }: { issuer:
 export function ConsentRecord({ scope, agentName, onConfirm }: { scope: IdpScope; agentName: string; onConfirm: (on: boolean) => void }) {
   const { catalog } = useCatalog();
   const name = idpName(catalog, scope.issuer);
-  if (!scope.consent) return <label className="relation-consent"><input type="checkbox" checked={!!scope.confirmed} onChange={e => onConfirm(e.target.checked)} /><span>I confirm that these subjects agreed to let <strong>{agentName}</strong> act for them.<small>{name} can not record this consent itself, so Xokepoint records your name and the time when you publish.</small></span></label>;
+  if (!scope.consent) return <label className="relation-consent"><input type="checkbox" checked={!!scope.confirmed} onChange={e => onConfirm(e.target.checked)} /><span>I confirm that these subjects agreed to let <strong>{agentName}</strong> act for them.<small>{name} can not record this consent itself, so the platform records your name and the time when the proposal is approved.</small></span></label>;
   const by = scope.consent.name ?? scope.consent.recordedBy;
   return <div className="consent-record" role="note" aria-label="Consent record">
     <ShieldCheck size={18} aria-hidden="true" />
