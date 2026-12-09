@@ -13,6 +13,7 @@ import { lazy, Suspense } from 'react';
 import { navigation } from './navigation';
 import { SignalLinkPage } from '../features/attention/SignalLinkPage';
 import { DemoAccountGate } from '../features/demo/DemoAccountGate';
+import { RequireView } from '../features/auth/RequireView';
 
 // Layout prototypes exist only in the development server: a production build has no
 // /prototype route and no prototype code (the dead branch and its chunk are removed).
@@ -45,9 +46,13 @@ const router = createBrowserRouter(createRoutesFromElements(
       {PrototypePage ? <Route path="prototype/*" element={<Suspense fallback={null}><PrototypePage /></Suspense>} /> : null}
     </Route></Route></Route>
     <Route element={<RequireSession />}><Route element={<AdminLayout />}>
-      {navigation.map(({ path, Page, children }) => <Route key={path} path={path} element={<Page />}>
-        {children?.map(({ path: childPath, Page: ChildPage }) => childPath ? <Route key={childPath} path={childPath} element={<ChildPage />} /> : <Route key="index" index element={<ChildPage />} />)}
-      </Route>)}
+      {navigation.map(({ path, Page, children, needs }) => {
+        const route = <Route key={path} path={path} element={<Page />}>
+          {children?.map(({ path: childPath, Page: ChildPage }) => childPath ? <Route key={childPath} path={childPath} element={<ChildPage />} /> : <Route key="index" index element={<ChildPage />} />)}
+        </Route>;
+        // Admin 070: a screen that needs can_view sends a member to the Overview.
+        return needs === 'view' ? <Route key={path} element={<RequireView />}>{route}</Route> : route;
+      })}
       {/* Layout prototypes: development server only, not in the navigation; the specifications link them. */}
       {PrototypePage ? <Route path="/prototype/*" element={<Suspense fallback={null}><PrototypePage /></Suspense>} /> : null}
       <Route path="*" element={<Navigate to="/" replace />} />

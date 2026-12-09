@@ -7,7 +7,8 @@ import { actionPath } from '../access/target-context';
 import { traceKey } from '../investigate/api';
 import { QueryError, TracePager } from '../investigate/TraceUI';
 import { overviewApi } from './api';
-export function UnusedTools({ scope, onClose }: { scope: EnvironmentScope; onClose: () => void }) {
+// full: false for a member (Admin 070), whose actions would open Access, a screen it cannot open.
+export function UnusedTools({ scope, full, onClose }: { scope: EnvironmentScope; full: boolean; onClose: () => void }) {
   const [page, setPage] = useState(1);
   const navigate = useNavigate();
   const query = useQuery({
@@ -30,7 +31,7 @@ export function UnusedTools({ scope, onClose }: { scope: EnvironmentScope; onClo
             <article className="overview-unused-row" key={`${t.server_id}-${t.tool}`}>
               <strong>{t.tool}</strong>
               <small>{t.server_name || t.server_id}</small>
-              <div>
+              {full ? <div>
                 {t.actions.map((a, i) => {
                   const path = actionPath(a);
                   return path ? (
@@ -48,7 +49,7 @@ export function UnusedTools({ scope, onClose }: { scope: EnvironmentScope; onClo
                     <small key={i}>{a.unavailable_reason || 'Access target unavailable'}</small>
                   );
                 })}
-              </div>
+              </div> : null}
             </article>
           ))
         ) : (
