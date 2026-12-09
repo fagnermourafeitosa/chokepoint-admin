@@ -252,7 +252,6 @@
 .history-dot { justify-self: center; width: 12px; height: 12px; margin-top: 4px; border: 2px solid var(--cp-admin-color-text-muted); border-radius: 50%; background: var(--cp-admin-color-surface); z-index: 1; }
 li[data-state="current"] .history-dot { border-color: var(--cp-admin-color-success); background: var(--cp-admin-color-success); box-shadow: 0 0 0 3px var(--cp-admin-color-success-bg); }
 li[data-state="revoked"] .history-dot { border-color: var(--cp-admin-color-danger); background: var(--cp-admin-color-danger); }
-li[data-state="skipped"] .history-dot { border-style: dashed; }
 .history-entry { display: grid; gap: 4px; min-width: 0; }
 .history-entry-head { display: flex; align-items: center; gap: var(--cp-admin-space-2); }
 .history-entry-meta { display: flex; align-items: center; gap: 6px; font-size: var(--cp-admin-type-small); color: var(--cp-admin-color-text-muted); }
@@ -471,11 +470,12 @@ fieldset.relation-side-panel { min-width: 0; margin: 0; padding: 0; border: 0; }
 .review-panel-footer .delegation-publish-note { flex: 1; }
 .review-panel-footer > [role="alert"] { flex-basis: 100%; margin: 0; }
 .publish-error { display: flex; align-items: center; justify-content: space-between; gap: var(--cp-admin-space-3); }
+.publish-plan { margin: var(--cp-admin-space-2) 0 0; padding-left: var(--cp-admin-space-4); display: grid; gap: var(--cp-admin-space-1); }
 .review-panel-actions { display: flex; gap: var(--cp-admin-space-2); }
 
 /* Admin 064: the marks of the Draft view. A row and a box carry the badge and a mark of its tone;
    a removed one stays, muted and struck through. A changed relation of the graph is dashed in the
-   neutral line colour; one Unpublished chip on the canvas explains the dashes. */
+   neutral line colour; one Not in effect chip on the canvas explains the dashes. */
 .delegation-list-name { display: inline-flex; align-items: center; gap: var(--cp-admin-space-2); }
 .delegation-list-table tr[data-change] td:first-child { box-shadow: inset 3px 0 0 var(--change-mark); }
 .delegation-list-table tr[data-change="added"], .delegation-node[data-change="added"] { --change-mark: var(--cp-admin-color-success); }

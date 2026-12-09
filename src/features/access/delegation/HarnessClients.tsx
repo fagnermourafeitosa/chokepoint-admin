@@ -45,7 +45,7 @@ export function HarnessClients({ scope, agentId, agentName, issuer }: { scope: E
       return false;
     } finally { setBusy(false); }
   }
-  const serverIds = [...new Set((permissions.data?.published?.capabilities ?? []).map(c => c.server_id))];
+  const serverIds = [...new Set((permissions.data?.effective?.capabilities ?? []).map(c => c.server_id))];
   const serverName = (id: string) => servers.data?.items.find(s => s.id === id)?.name ?? id;
   const heading = <span className="identity-title">Harness login{tip('A coding harness (Claude Code, Codex and similar) logs in a person through the browser. Only the harnesses listed here can log in to this agent.')}</span>;
   if (allowlist.isPending) return <section className="identity-card harness-card" aria-label="Harness login">{heading}<p role="status">Loading the harnesses…</p></section>;
@@ -58,7 +58,7 @@ export function HarnessClients({ scope, agentId, agentName, issuer }: { scope: E
     {heading}
     <p className="cp-admin-muted">Developers add the MCP URL below to their harness. They log in with your identity provider, consent, and get the tools of <strong>{agentName}</strong>.</p>
     {serverIds.length ? serverIds.map(id => <CopyLine key={id} label={serverIds.length > 1 ? `MCP URL · ${serverName(id)}` : 'MCP URL for developers'} value={mcpServerUrl(issuer, id)} />)
-      : <p className="cp-admin-muted">Publish tools for this agent first. Then the MCP URL of each server appears here.</p>}
+      : <p className="cp-admin-muted">Approve tools for this agent first. Then the MCP URL of each server appears here.</p>}
     <div className="relation-field"><span>Allowed harnesses · {current.items.length}</span>
       {current.items.length ? <ul className="harness-list">{current.items.map(c => <li key={c.client_id}>
         <div><strong>{c.client_name ?? catalogName(c.client_id) ?? new URL(c.client_id).host}</strong><small>{c.client_id}</small>

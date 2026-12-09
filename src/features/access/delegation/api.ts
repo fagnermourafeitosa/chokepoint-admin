@@ -21,10 +21,15 @@ export type UsageOperator = 'sum' | 'count_calls' | 'count_distinct' | 'formerly
 export type UsageRecord = { id: string; operator: UsageOperator; argument?: string; key?: string; window_seconds: number; tool?: string; anchor_tool?: string; match?: { argument: string; tool_argument: string } };
 export type ConditionRecord = { id: string; name: string; server_id: string; tool: string; expression: string; required_bindings: string[]; required_limits: string[]; usage?: UsageRecord[] };
 export type PermissionDocument = { scopes: ScopeRecord[]; delegations: DelegationRecord[]; capabilities: CapabilityRecord[]; resources: ResourceRecord[]; conditions: ConditionRecord[]; blocked?: BlockedRecord[] };
-export type Reconciliation = { state: 'effective' | 'pending'; last_attempt_at?: string | null; last_error?: string };
-// published_by, published_by_name, published_at and note describe the latest published or
-// revoked revision, all null before the first publication (Backend 038).
-export type Configuration = { agent_id: string; revision: number; draft?: PermissionDocument; published?: PermissionDocument; published_revision: number; effective_revision: number; reconciliation: Reconciliation; published_by: string | null; published_by_name: string | null; published_at: string | null; note: string | null };
+// The open change proposal of an agent (Backend 115 Implementation Decisions 17, 19 and 22): the document
+// as an administrator wants it, the plan against what is in effect (not shown, Admin 068 Implementation
+// Decision 4) and its author. proposed_by_name is absent when the name is not known.
+export type TupleChange = { object: string; relation: string; user: string; expires_at?: string };
+export type Proposal = { base_revision: number; document: PermissionDocument; writes: TupleChange[]; deletes: TupleChange[]; proposed_by: string; proposed_by_name?: string; proposed_at: string };
+// revision advances only on an approval or a revocation. effective and effective_revision are what the
+// OpenFGA pointer names, the state the PDP applies (Backend 115). published_by, published_by_name,
+// published_at and note describe the latest published or revoked revision, all null before the first one (Backend 038).
+export type Configuration = { agent_id: string; revision: number; published?: PermissionDocument; proposal?: Proposal; effective_revision: number; effective?: PermissionDocument; published_by: string | null; published_by_name: string | null; published_at: string | null; note: string | null };
 // One published or revoked revision of the history (Backend 038). document is set only by the read of one revision.
 // Backend 057: the history also lists mode changes (kind enforcement), which have no revision number.
 export type Revision = { kind?: 'revision' | 'enforcement'; revision: number; action: 'publish' | 'revoke' | 'enforcement'; published_by: string; published_by_name?: string; published_at: string; effective_at: string | null; note: string | null; document?: PermissionDocument; from?: 'enforce' | 'report_only'; to?: 'enforce' | 'report_only'; review_by?: string };
@@ -37,12 +42,17 @@ export const delegationKey = (s: AgentScope, id: string) => ['agent-permissions'
 export const revisionsKey = (s: AgentScope, id: string) => [...delegationKey(s, id), 'revisions'] as const;
 const path = (s: AgentScope, id: string): `/v1/${string}` => `/v1/workspaces/${s.tenantId}/environments/${s.environmentId}/agents/${id}/permissions`;
 
-// Edits stay in the browser until Review & publish saves the draft and publishes it (Admin 026 Resolved Decision 4).
+// Edits stay in the browser until Review saves them as the open proposal; Approve applies it (Admin 068).
 export const permissionApi = {
   get: (s: AgentScope, id: string, signal: AbortSignal) => httpClient<Configuration>(path(s, id), { signal }),
-  // note is the optional reason of a publication (Backend 038).
-  change: (s: AgentScope, id: string, action: 'draft' | 'publish' | 'discard', revision: number, document: PermissionDocument | undefined, signal: AbortSignal, note?: string) =>
-    httpClient<Configuration>(`${path(s, id)}/${action}`, { method: action === 'draft' ? 'PUT' : 'POST', json: { revision, ...(document ? { document } : {}), ...(note ? { note } : {}) }, signal }),
+  propose: (s: AgentScope, id: string, document: PermissionDocument, signal: AbortSignal) =>
+    httpClient<Configuration>(`${path(s, id)}/proposal`, { method: 'PUT', json: { document }, signal }),
+  // revision is the base_revision of the reviewed proposal; note is the optional reason (Backend 038).
+  // proposed_at names the reviewed proposal: one saved again since the review is refused (Backend 115
+  // Implementation Decision 19).
+  approve: (s: AgentScope, id: string, proposal: Pick<Proposal, 'base_revision' | 'proposed_at'>, signal: AbortSignal, note?: string) =>
+    httpClient<Configuration>(`${path(s, id)}/proposal/approve`, { method: 'POST', json: { revision: proposal.base_revision, proposed_at: proposal.proposed_at, ...(note ? { note } : {}) }, signal }),
+  discard: (s: AgentScope, id: string, signal: AbortSignal) => httpClient<Configuration>(`${path(s, id)}/proposal`, { method: 'DELETE', signal }),
   revisions: (s: AgentScope, id: string, page: number, signal: AbortSignal) => httpClient<RevisionPage>(`${path(s, id)}/revisions?page=${page}&page_size=20`, { signal }),
   revision: (s: AgentScope, id: string, revision: number, signal: AbortSignal) => httpClient<Revision>(`${path(s, id)}/revisions/${revision}`, { signal }),
 };

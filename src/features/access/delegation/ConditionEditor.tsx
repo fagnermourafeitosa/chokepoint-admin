@@ -43,7 +43,7 @@ export function ConditionEditor({ serverId, tool, initialField, onSave, onCancel
       <button type="button" className="rule-switch" onClick={() => setRaw(undefined)}>Discard CEL edits and use the builder</button>
     </>}
     <div className="condition-actions">
-      <button type="button" className="cp-admin-button cp-admin-button--small" disabled={!ready} onClick={() => onSave({ id: crypto.randomUUID(), name: name.trim().slice(0, 80), expression: cel.trim(), bindings, limits: required, usage: limits })}>Add to draft</button>
+      <button type="button" className="cp-admin-button cp-admin-button--small" disabled={!ready} onClick={() => onSave({ id: crypto.randomUUID(), name: name.trim().slice(0, 80), expression: cel.trim(), bindings, limits: required, usage: limits })}>Add to proposal</button>
       <button type="button" className="cp-admin-button cp-admin-button--ghost cp-admin-button--small" onClick={onCancel}>Cancel</button>
     </div>
   </div>;

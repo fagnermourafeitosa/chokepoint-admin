@@ -117,6 +117,6 @@ export function DelegationGraph({ layout, selected, onSelect, onMove, readOnly, 
       </foreignObject>; })}
     </svg>
     <p className="agent-graph-pan-hint">Drag a box to move it · Drag the background to pan · Scroll to zoom</p>
-    {marks?.size ? <p className="delegation-graph-legend"><span className="mcp-badge" data-tone="warning">Unpublished</span><svg width="28" height="8" aria-hidden="true"><path d="M 0 4 L 28 4" /></svg>Dashed: changed in the draft, not published yet.</p> : null}
+    {marks?.size ? <p className="delegation-graph-legend"><span className="mcp-badge" data-tone="warning">Not in effect</span><svg width="28" height="8" aria-hidden="true"><path d="M 0 4 L 28 4" /></svg>Dashed: changed in the proposal, not in effect yet.</p> : null}
   </div>;
 }

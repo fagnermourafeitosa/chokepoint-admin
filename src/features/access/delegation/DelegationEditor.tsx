@@ -22,7 +22,7 @@ import { relationMarks, revisionDiff } from './revisionDiff';
 import { ReviewPanel, type DraftReview } from './ReviewPanel';
 import { delegationLayout, type LayoutEdge, type LayoutNode, type Positions, type Selection } from './layout';
 import { ListView } from './ListView';
-import { PublishBar } from './PublishBar';
+import { proposer, PublishBar } from './PublishBar';
 import { RevisionHistory } from './RevisionHistory';
 import { SectionBar } from './SectionBar';
 import { ToolPanel } from './ToolPanel';
@@ -31,7 +31,7 @@ import '../../mcp/mcp.css';
 import './delegation.css';
 
 export type EditorMode = 'graph' | 'list';
-export type EditorVersion = 'draft' | 'published';
+export type EditorVersion = 'draft' | 'effective';
 
 function Toggle<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: [T, string, LucideIcon?][]; onChange: (v: T) => void }) {
   return <div className="delegation-toggle" role="group" aria-label={label}>{options.map(([v, text, Icon]) => Icon
@@ -39,11 +39,11 @@ function Toggle<T extends string>({ label, value, options, onChange }: { label: 
     : <button key={v} type="button" aria-pressed={value === v} onClick={() => onChange(v)}>{text}</button>)}</div>;
 }
 
-// The Graph / List and Draft / Published toggles, on the row of the agent views (Admin 048).
+// The Graph / List and Proposal / In effect toggles, on the row of the agent views (Admin 048, Admin 068).
 export function EditorToggles({ mode, version, onMode, onVersion }: { mode: EditorMode; version: EditorVersion; onMode: (m: EditorMode) => void; onVersion: (v: EditorVersion) => void }) {
   return <div className="delegation-toolbar-actions">
     <Toggle label="View" value={mode} onChange={onMode} options={[['graph', 'Graph', Network], ['list', 'List', List]]} />
-    <Toggle label="Version" value={version} onChange={onVersion} options={[['draft', 'Draft'], ['published', 'Published']]} />
+    <Toggle label="Version" value={version} onChange={onVersion} options={[['draft', 'Proposal'], ['effective', 'In effect']]} />
   </div>;
 }
 
@@ -55,9 +55,9 @@ type Props = { scope: AgentScope; agentId: string; agentName: string; reportOnly
 // Delegation and access (Admin 026, 048): the agent graph as the editor; the editor of the selected
 // node or edge opens in the side panel. The catalog loads the directories of the identity providers.
 export function DelegationEditor(props: Props) {
-  const query = useQuery({ queryKey: delegationKey(props.scope, props.agentId), queryFn: ({ signal }) => permissionApi.get(props.scope, props.agentId, signal), retry: false, refetchInterval: q => (q.state.data?.reconciliation.state === 'pending' ? 5000 : false) });
-  const saved = query.data?.draft ?? query.data?.published;
-  const issuers = useMemo(() => [...new Set([...(saved?.scopes ?? []), ...(query.data?.published?.scopes ?? [])].map(s => s.identity_connection_id))], [saved, query.data?.published]);
+  const query = useQuery({ queryKey: delegationKey(props.scope, props.agentId), queryFn: ({ signal }) => permissionApi.get(props.scope, props.agentId, signal), retry: false });
+  const saved = query.data?.proposal?.document ?? query.data?.effective;
+  const issuers = useMemo(() => [...new Set([...(saved?.scopes ?? []), ...(query.data?.effective?.scopes ?? [])].map(s => s.identity_connection_id))], [saved, query.data?.effective]);
   return <CatalogProvider scope={props.scope} issuers={issuers}><Editor {...props} /></CatalogProvider>;
 }
 
@@ -133,22 +133,22 @@ function Editor({ scope, agentId, agentName, reportOnly, mode, version, onView, 
   const [reviewing, setReviewing] = useState(false);
   const [selected, setSelected] = useState<Selection | undefined>(() => targetSelection(target, state.draft));
   const [filters, setFilters] = useState<Filters>(noFilters);
-  const readOnly = version === 'published';
-  const doc: Doc = readOnly ? state.published : state.draft;
+  const readOnly = version === 'effective';
+  const doc: Doc = readOnly ? state.effective : state.draft;
   const view = useMemo(() => (isFiltered(filters) ? filterDoc(doc, filters, catalog) : doc), [doc, filters, catalog]);
   const count = (d: Doc) => d.scopes.length + d.capabilities.length;
-  // The draft against the published revision (Admin 064): one diff for the review panel, the history,
-  // the marks of the Draft view and the count of the publication bar.
-  const diff = useMemo(() => revisionDiff(state.config?.published, toDocument(state.draft), catalog), [state.config?.published, state.draft, catalog]);
+  // The proposal against what is in effect (Admin 064, Admin 068): one diff for the review panel, the
+  // history, the marks of the Proposal view and the count of the publication bar.
+  const diff = useMemo(() => revisionDiff(state.config?.effective, toDocument(state.draft), catalog), [state.config?.effective, state.draft, catalog]);
   const losses = useMemo(() => accessLosses(diff), [diff]);
   const marks = useMemo(() => (readOnly ? undefined : relationMarks(diff.changes)), [readOnly, diff]);
-  // Removed relations stay in the Draft view, from the published document, while no filter is set.
+  // Removed relations stay in the Proposal view, from the document in effect, while no filter is set.
   const removed = useMemo<Doc | undefined>(() => {
     if (!marks || isFiltered(filters)) return undefined;
     const gone = (k: string) => marks.get(k) === 'removed';
-    const scopes = state.published.scopes.filter(s => gone(`idp:${s.issuer}`));
-    return { ...state.published, scopes, delegations: state.published.delegations.filter(d => scopes.some(s => s.issuer === d.issuer)), capabilities: state.published.capabilities.filter(c => gone(`tool:${c.id}`)), resources: [], blocked: [] };
-  }, [marks, filters, state.published]);
+    const scopes = state.effective.scopes.filter(s => gone(`idp:${s.issuer}`));
+    return { ...state.effective, scopes, delegations: state.effective.delegations.filter(d => scopes.some(s => s.issuer === d.issuer)), capabilities: state.effective.capabilities.filter(c => gone(`tool:${c.id}`)), resources: [], blocked: [] };
+  }, [marks, filters, state.effective]);
   const drawn = useMemo(() => (removed ? { ...view, scopes: [...view.scopes, ...removed.scopes], delegations: [...view.delegations, ...removed.delegations], capabilities: [...view.capabilities, ...removed.capabilities] } : view), [view, removed]);
   const layout = useMemo(() => rulesLayout(agentName, drawn, catalog, positions), [agentName, drawn, catalog, positions]);
   const select = (s: Selection, parent?: Selection) => { setFrom(parent); setSelected(s); };
@@ -183,13 +183,13 @@ function Editor({ scope, agentId, agentName, reportOnly, mode, version, onView, 
   }, [maximized]);
   if (state.query.isError || error) return <div role="alert" className="cp-admin-notice" data-tone="danger">Could not load the delegation and access of this agent. <button type="button" className="cp-admin-button cp-admin-button--ghost" onClick={() => { void state.reload(); retry(); }}>Retry</button></div>;
   if (!state.config || loading) return <p role="status" className="cp-admin-muted">Loading delegation and access…</p>;
-  // A removed relation opens in the published document, read only (Admin 064 Solution 4).
+  // A removed relation opens in the document in effect, read only (Admin 064 Solution 4).
   const selectedKey = selected ? markKey(selected) : undefined;
   const removedOpen = !!selectedKey && marks?.get(selectedKey) === 'removed';
-  const panelDoc = removedOpen ? state.published : doc;
+  const panelDoc = removedOpen ? state.effective : doc;
   const head = selected ? panelHead(selected, panelDoc, catalog, agentName) : undefined;
   const blocker = harnessWithoutGroups(state.draft) ? 'Harness login is on without a group. Choose at least one group, or turn it off.' : undefined;
-  const review: DraftReview = { changes: diff.changes, losses, base: state.config.published_revision, busy: state.busy, error: state.error || undefined, conflict: state.conflict, blocker, onPublish: state.publish, onReload: () => { void state.reload(); } };
+  const review: DraftReview = { changes: diff.changes, losses, base: state.config.effective_revision, proposer: state.edited ? undefined : proposer(state.config), busy: state.busy, error: state.error || undefined, plan: state.plan, conflict: state.conflict, blocker, onApprove: state.approve, onReload: () => { void state.reload(); } };
   // Add trusted attributes leaves for Context sources with the tool, so that its page can return here.
   const toContextSources = (id: string) => {
     const c = doc.capabilities.find(x => x.id === id);
@@ -203,22 +203,23 @@ function Editor({ scope, agentId, agentName, reportOnly, mode, version, onView, 
     </header>
     <FilterBar filters={filters} onChange={setFilters} shown={count(view)} total={count(doc)} doc={doc} />
     <SectionBar doc={doc} selected={selected} onSelect={s => select(s)} readOnly={readOnly} />
-    {readOnly ? <p className="delegation-readonly">{state.config.published_revision ? `You see published revision ${state.config.published_revision}. Switch to Draft to edit.` : 'Nothing is published yet. Switch to Draft to edit.'}</p> : null}
-    {state.error ? <div role="alert" className="cp-admin-notice" data-tone="danger">{state.error}{state.conflict ? <button type="button" className="cp-admin-button cp-admin-button--ghost" disabled={state.busy} onClick={() => void state.reload()}>Reload</button> : null}</div> : null}
+    {readOnly ? <p className="delegation-readonly">{state.config.effective_revision ? `You see revision ${state.config.effective_revision}, in effect. Switch to Proposal to edit.` : 'Nothing is in effect yet. Switch to Proposal to edit.'}</p> : null}
+    {/* A refusal shows in the review panel or the history while one is open (Implementation Decision 14). */}
+    {state.error && !reviewing && !history ? <div role="alert" className="cp-admin-notice" data-tone="danger">{state.error}{state.conflict ? <button type="button" className="cp-admin-button cp-admin-button--ghost" disabled={state.busy} onClick={() => void state.reload()}>Reload</button> : null}</div> : null}
     <div className="delegation-body" data-panel={false}>
       {mode === 'graph'
         ? <DelegationGraph layout={layout} selected={selected} onSelect={s => select(s)} onMove={(key, x, y) => setPositions(p => ({ ...p, [key]: { x, y } }))} readOnly={readOnly} maximized={maximized} onMaximize={() => setMaximized(v => !v)} marks={marks} />
         : <ListView doc={view} source={doc} selected={selected} onSelect={s => select(s)} onChange={state.edit} readOnly={readOnly} marks={marks} removed={removed} />}
     </div>
     {help ? <GraphHelp onClose={() => setHelp(false)} /> : null}
-    <PublishBar config={state.config} changes={state.changes ? Math.max(diff.changes.length, 1) : 0} busy={state.busy} onReview={() => { close(); setReviewing(true); }} onDiscard={() => { void state.discard(); close(); }} onHistory={() => { close(); setHistory(true); }} />
+    <PublishBar config={state.config} changes={state.changes ? Math.max(diff.changes.length, 1) : 0} edited={state.edited} busy={state.busy} onReview={() => { close(); void state.review().then(ok => { if (ok) setReviewing(true); }); }} onDiscard={() => { void state.discard(); close(); }} onHistory={() => { close(); setHistory(true); }} />
     {reviewing ? <ReviewPanel agentName={agentName} review={review} onClose={() => setReviewing(false)} /> : null}
     {history ? <RevisionHistory scope={scope} agentId={agentId} agentName={agentName} draft={state.changes ? review : undefined} onClose={() => setHistory(false)} /> : null}
     {selected && head ? <SidePanel eyebrow={head.eyebrow} title={head.heading ?? head.title} onClose={close}>
       {from ? <button type="button" className="rule-switch panel-back" onClick={() => { setSelected(from); setFrom(undefined); }}><ArrowLeft size={14} aria-hidden="true" />Back to {panelHead(from, doc, catalog, agentName).title}</button> : null}
       <fieldset ref={panel} key={JSON.stringify(selected) + version} className="relation-side-panel" disabled={readOnly || removedOpen || state.busy}>
         {selected.type === 'capability'
-          ? <ToolPanel published={state.published} id={selected.id} start={!!selected.addCondition} agentName={agentName} doc={panelDoc} onChange={state.edit} onClose={close} onContextSources={() => toContextSources(selected.id)} />
+          ? <ToolPanel published={state.effective} id={selected.id} start={!!selected.addCondition} agentName={agentName} doc={panelDoc} onChange={state.edit} onClose={close} onContextSources={() => toContextSources(selected.id)} />
           : selected.type === 'agent'
           ? <AgentPanel agentName={agentName} reportOnly={reportOnly} doc={doc} onSelect={s => select(s, selected)} onView={v => { close(); onView(v); }} />
           : selected.type === 'add' && selected.what === 'delegator'

@@ -34,7 +34,7 @@ function AddIdentityProvider({ agentName, doc, onChange, onDone }: Omit<Props, '
     <IncludesField value={kinds} onChange={setKinds} />
     <SubjectList key={issuer} issuer={issuer} kinds={kinds} chosen={chosen} blocked={new Set(doc.blocked.filter(b => b.issuer === issuer).map(b => b.subject))} onSet={(subjects, on) => setChosen(c => { const n = new Set(c); subjects.forEach(x => (on ? n.add(x.subject) : n.delete(x.subject))); return n; })} />
     <label className="relation-consent"><input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} /><span>I confirm that these subjects agreed to let <strong>{agentName}</strong> act for them.<small>{idpName(catalog, issuer)} can not record this consent itself, so Xokepoint records your name and the time when you publish.</small></span></label>
-    <button type="button" className="cp-admin-button cp-admin-button--small" disabled={!consent || (!picked.length && !generic)} onClick={add}>Add {picked.length || ''} to draft</button>
+    <button type="button" className="cp-admin-button cp-admin-button--small" disabled={!consent || (!picked.length && !generic)} onClick={add}>Add {picked.length || ''} to proposal</button>
   </>;
 }
 
@@ -52,13 +52,13 @@ function AddTool({ agentName, doc, onChange, onDone }: Omit<Props, 'what'>) {
   const removed = removedToolGrants(doc, catalog);
   const removedGroup = removed.length ? <div className="relation-field"><span>No longer on the server</span><ul className="relation-pick">{removed.map(c => <li key={c.id} className="relation-pick-row"><span>{c.tool}<small>{serverName(catalog, c.serverId)} · the server no longer offers this tool</small></span><button type="button" className="cp-admin-button cp-admin-button--danger-soft cp-admin-button--small" onClick={() => setRemoving(c)}><Trash2 size={14} aria-hidden="true" />Remove</button></li>)}</ul>
     {/* Admin bug-001: the same confirmation as Remove access in the panel of a tool. */}
-    {removing ? <ConfirmDialog title="Remove access" confirmLabel="Remove access" onClose={() => setRemoving(undefined)} onConfirm={() => { setRemoving(undefined); onChange(withoutCapability(doc, removing.id).doc); }}><p><strong>{agentName}</strong> can no longer call <strong>{removing.tool}</strong>, and its rules on this tool are removed. {serverName(catalog, removing.serverId)} no longer offers this tool. The change goes into the draft.</p></ConfirmDialog> : null}</div> : null;
+    {removing ? <ConfirmDialog title="Remove access" confirmLabel="Remove access" onClose={() => setRemoving(undefined)} onConfirm={() => { setRemoving(undefined); onChange(withoutCapability(doc, removing.id).doc); }}><p><strong>{agentName}</strong> can no longer call <strong>{removing.tool}</strong>, and its rules on this tool are removed. {serverName(catalog, removing.serverId)} no longer offers this tool. The change goes into the proposal.</p></ConfirmDialog> : null}</div> : null;
   if (!catalog.tools.length) return <>{removedGroup}<p className="cp-admin-muted">No reviewed tools yet. Connect an MCP server and review its tools in Integrations.</p></>;
   // Admin 054 item 16: Expires first, as in the panel of a tool, then the tools to add.
   return <><ExpiresField value={expires || undefined} onChange={v => setExpires(v ?? '')} never="The agent can call these tools until you remove them." ends="After this day (UTC), the agent can no longer call these tools. Its calls are denied." />
     {catalog.servers.map(s => <div key={s.id} className="relation-field"><span>{s.name} · reviewed tools</span><ul className="relation-pick">{catalog.tools.filter(t => t.serverId === s.id).map(t => { const id = capabilityId(t.serverId, t.tool); return <li key={id}><label><input type="checkbox" disabled={granted.has(id)} checked={granted.has(id) || picked.includes(id)} onChange={e => setPicked(p => e.target.checked ? [...p, id] : p.filter(x => x !== id))} /><span>{t.tool}<small>{granted.has(id) ? 'Already granted' : t.mapping ? `Resource: ${t.mapping.kind}` : 'No resource mapping'}</small></span></label></li>; })}</ul></div>)}
     {removedGroup}
-    <button type="button" className="cp-admin-button cp-admin-button--small" disabled={!picked.length} onClick={add}>Add {picked.length || ''} to draft</button></>;
+    <button type="button" className="cp-admin-button cp-admin-button--small" disabled={!picked.length} onClick={add}>Add {picked.length || ''} to proposal</button></>;
 }
 
 // Allowed values are not added in the Admin (Admin 048), so there is no Add resource.

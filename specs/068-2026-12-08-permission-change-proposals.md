@@ -3,7 +3,7 @@
 - **Specification ID**: 068
 - **Date**: 2026-12-08
 - **Slug**: permission-change-proposals
-- **Status**: In Progress
+- **Status**: Implemented
 - **Owner**: Admin — Access and Permissions (delegation editor, publication bar, review panel, revision history)
 - **Related Specification**: [Backend 115 — OpenFGA as the Source of Relations](../../backend/specs/115-2026-11-30-openfga-as-the-source-of-relations.md) (the proposal routes; Implementation Decision 18 ships both in the same deploy)
 - **Related Specification**: [026 — Agent Delegation Editor](026-2026-10-31-agent-delegation-editor.md) (publication bar)
@@ -76,12 +76,12 @@ A proposal is saved in the backend and is the same for every administrator (Back
 
 ## User Stories
 
-- [ ] 1. As a workspace administrator, I want to save my changes as a proposal and see what will change before it takes effect, so that nothing reaches the agents without a review.
-- [ ] 2. As a workspace administrator, I want an approved proposal to be in effect when the approval returns, so that the editor never shows a state the PDP does not apply.
-- [ ] 3. As a workspace administrator, I want to see an open proposal that another administrator saved, and approve or discard it, so that a change does not wait for its author.
-- [ ] 4. As a workspace administrator, I want an approval refused because the state in effect changed to show me the new plan, so that I approve only what I reviewed.
-- [ ] 5. As a workspace administrator, I want an approval refused because another administrator changed the agent to tell me so, so that I never overwrite their change.
-- [ ] 6. As a security reviewer, I want the history to show each approval with its author, time and note, with no pending or never-applied entries, so that it reads as what took effect.
+- [x] 1. As a workspace administrator, I want to save my changes as a proposal and see what will change before it takes effect, so that nothing reaches the agents without a review.
+- [x] 2. As a workspace administrator, I want an approved proposal to be in effect when the approval returns, so that the editor never shows a state the PDP does not apply.
+- [x] 3. As a workspace administrator, I want to see an open proposal that another administrator saved, and approve or discard it, so that a change does not wait for its author.
+- [x] 4. As a workspace administrator, I want an approval refused because the state in effect changed to show me the new plan, so that I approve only what I reviewed.
+- [x] 5. As a workspace administrator, I want an approval refused because another administrator changed the agent to tell me so, so that I never overwrite their change.
+- [x] 6. As a security reviewer, I want the history to show each approval with its author, time and note, with no pending or never-applied entries, so that it reads as what took effect.
 
 ---
 
@@ -156,13 +156,13 @@ permissionApi.discard(scope, agentId, signal): Promise<Configuration>
 
 ## Acceptance Criteria
 
-- [ ] 1. The editor saves, approves and discards through the proposal routes; no call to `draft`, `publish` or `discard` remains (code inspection).
-- [ ] 2. An approved proposal shows "Revision N in effect" with N from the approval response, with no polling.
-- [ ] 3. An open proposal saved by another administrator opens in the editor with its author and time, and can be approved or discarded.
-- [ ] 4. Each refusal of Implementation Decision 5 shows its text and action.
-- [ ] 5. The history shows no pending or never-applied state.
-- [ ] 6. Functional test: [068-2026-12-08-permission-change-proposals](functional-tests/068-2026-12-08-permission-change-proposals.md).
-- [ ] 7. `npm run check` and `npm run build` pass with 0 errors.
+- [x] 1. The editor saves, approves and discards through the proposal routes; no call to `draft`, `publish` or `discard` remains (code inspection). Evidence: code inspection, no `draft`, `publish` or `discard` route in `src/features/access`; the network of S1 shows PUT `/proposal` and POST `/proposal/approve`.
+- [x] 2. An approved proposal shows "Revision N in effect" with N from the approval response, with no polling. Evidence: S1 and S3, "Revision N in effect" at once; `refetchInterval` removed.
+- [x] 3. An open proposal saved by another administrator opens in the editor with its author and time, and can be approved or discarded. Evidence: S2, and an approval from the history without Review (revision 23).
+- [x] 4. Each refusal of Implementation Decision 5 shows its text and action. Evidence: S3, the change by another administrator, the discarded proposal and the stale plan, each shown once, the stale plan with what changed in the plan (revision 24).
+- [x] 5. The history shows no pending or never-applied state. Evidence: S4.
+- [x] 6. Functional test: [068-2026-12-08-permission-change-proposals](functional-tests/068-2026-12-08-permission-change-proposals.md). Evidence: S1 to S4 passed on 2026-12-08.
+- [x] 7. `npm run check` and `npm run build` pass with 0 errors. Evidence: both pass with 0 errors on Node 22.
 
 ---
 

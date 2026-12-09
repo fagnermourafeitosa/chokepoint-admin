@@ -99,7 +99,7 @@ export const harnessWithoutGroups = (doc: Doc) => doc.scopes.some(s => s.kinds.i
 const sorted = (x: unknown) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => a.localeCompare(b))) : x);
 export const recordKey = (v: unknown) => JSON.stringify(v, (k, x) => (k === 'recorded_by_name' || (k === 'person_consent' && x == null) || (k === 'usage' && (x == null || (Array.isArray(x) && x.length === 0))) ? undefined : sorted(x)));
 
-// Unpublished changes: the items of each collection that differ from the published document.
+// Changes not in effect: the items of each collection that differ from the document in effect (Admin 068).
 export function countChanges(next: PermissionDocument, published: PermissionDocument) {
   const key = recordKey;
   const diff = <T,>(a: T[], b: T[]) => { const left = new Set(a.map(key)), right = new Set(b.map(key)); return [...left].filter(x => !right.has(x)).length + [...right].filter(x => !left.has(x)).length; };

@@ -43,7 +43,7 @@ export function HarnessSessions({ scope, agentId, agentName, onBlock }: { scope:
   function block(person: Person, name: string) {
     onBlock(person.connection, person.subject);
     setError('');
-    setNotice(`${name} blocked in the draft. Publish to revoke their machines and stop new logins.`);
+    setNotice(`${name} blocked in the proposal. Approve it to revoke their machines and stop new logins.`);
   }
   const header = <header className="delegation-toolbar"><div className="agent-graph-title"><h3>Harness sessions</h3>{tip(`People who logged in to ${agentName} from a coding harness. Each machine has its own login and can be revoked alone.`)}</div></header>;
   if (sessions.isPending) return <section className="agent-identity" aria-label="Harness sessions">{header}<p role="status">Loading the harness sessions…</p></section>;
@@ -58,7 +58,7 @@ export function HarnessSessions({ scope, agentId, agentName, onBlock }: { scope:
   }
   const list = [...people.values()];
   const machines = list.reduce((n, p) => n + p.machines.length, 0);
-  const published = permissions.data?.published;
+  const published = permissions.data?.effective;
   const groupName = (connection: string, id: string) => published?.scopes.find(s => s.identity_connection_id === connection)?.person_consent?.groups.find(g => g.id === id)?.name ?? id;
   const personName = (p: Person) => names.find(n => n.issuer === issuers.get(p.connection) && n.subject === p.subject)?.name ?? p.subject;
   return <section className="agent-identity" aria-label="Harness sessions">

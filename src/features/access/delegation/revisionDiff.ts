@@ -4,7 +4,7 @@ import { celSentence } from './RuleBuilder';
 import { usageFromRecord } from './usage';
 
 // The changes of one permission document against the one before it (Admin 032 section 4, Admin 064):
-// the draft against the published revision, or a revision against the revision before it.
+// the proposal against the document in effect (Admin 068), or a revision against the revision before it.
 export type Section = 'delegator' | 'tool' | 'resource' | 'rule';
 export type ChangeKind = 'added' | 'removed' | 'changed';
 // item: what changed, with the names and values that the loss-of-access lines need (Admin 064).

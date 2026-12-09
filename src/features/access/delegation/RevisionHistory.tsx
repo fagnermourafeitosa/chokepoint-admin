@@ -13,8 +13,8 @@ import type { DraftReview } from './ReviewPanel';
 
 // The published revisions of an agent as a timeline, and what each one changed from the
 // revision before it (Admin 032 section 3, Backend 038). It needs a CatalogProvider for names.
-// draft: the unpublished changes, first in the timeline, when the history opens from the
-// publication bar (Admin 064 Solution 5).
+// draft: the changes of the proposal not in effect yet, first in the timeline, when the history
+// opens from the publication bar (Admin 064 Solution 5, Admin 068).
 const DRAFT = 'draft';
 const utc = (at: string) => new Date(at).toLocaleString('en', { timeZone: 'UTC', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }) + ' UTC';
 // An entry is a permission revision or a mode change (Backend 057), which has no number.
@@ -42,10 +42,11 @@ export function RevisionHistory({ scope, agentId, agentName, initial, draft, onC
   const index = items.findIndex(r => entryId(r) === selected);
   const current = index >= 0 ? items[index] : undefined;
   // The revision before the selected one is the next permission revision of the timeline:
-  // revision numbers are not consecutive (a draft save advances them) and mode changes sit between them.
+  // mode changes sit between permission revisions.
   const previousIndex = index >= 0 ? items.findIndex((r, i) => i > index && !isMode(r)) : -1;
   const previous = previousIndex >= 0 ? items[previousIndex] : undefined;
-  const effective = items.find(r => !isMode(r) && r.effective_at)?.revision;
+  // The newest revision is the one in effect: an entry is recorded when its OpenFGA write took effect (Backend 115).
+  const effective = items.find(r => !isMode(r))?.revision;
   const revisions = items.filter(r => !isMode(r)).length;
   const modeChanges = items.length - revisions;
   // Load older pages until the selected revision and the one before it are known.
@@ -67,27 +68,27 @@ export function RevisionHistory({ scope, agentId, agentName, initial, draft, onC
           : !items.length ? <p className="history-sample">Nothing was published yet.</p>
             : <ol>{hasDraft ? <li data-state="draft"><button type="button" aria-current={selected === DRAFT || undefined} onClick={() => setChosen(DRAFT)}>
               <span className="history-dot history-dot--draft" aria-hidden="true" />
-              <span className="history-entry"><span className="history-entry-head"><strong>Draft</strong><span className="mcp-badge" data-tone="warning">Not published</span></span>
-                <span className="history-entry-note">{draft!.changes.length} unpublished {draft!.changes.length === 1 ? 'change' : 'changes'}</span></span>
-            </button></li> : null}{items.map(x => <li key={entryId(x)} data-kind={isMode(x) ? 'mode' : undefined} data-state={isMode(x) ? 'mode' : x.action === 'revoke' ? 'revoked' : !x.effective_at ? 'skipped' : x.revision === effective ? 'current' : 'past'}>
+              <span className="history-entry"><span className="history-entry-head"><strong>Proposal</strong><span className="mcp-badge" data-tone="warning">Not in effect</span></span>
+                <span className="history-entry-note">{draft!.changes.length} {draft!.changes.length === 1 ? 'change' : 'changes'} not in effect{draft!.proposer ? ` · ${draft!.proposer}` : ''}</span></span>
+            </button></li> : null}{items.map(x => <li key={entryId(x)} data-kind={isMode(x) ? 'mode' : undefined} data-state={isMode(x) ? 'mode' : x.action === 'revoke' ? 'revoked' : x.revision === effective ? 'current' : 'past'}>
               <button type="button" aria-current={entryId(x) === selected || undefined} onClick={() => setChosen(entryId(x))}>
                 {isMode(x) ? <span className="history-dot history-dot--mode" aria-hidden="true"><Eye size={12} /></span> : <span className="history-dot" aria-hidden="true" />}
                 <span className="history-entry">
-                  <span className="history-entry-head"><strong>{isMode(x) ? 'Mode changed' : `Revision ${x.revision}`}</strong>{isMode(x) ? null : x.action === 'revoke' ? <span className="mcp-badge" data-tone="danger">Revoked</span> : x.revision === effective ? <span className="mcp-badge" data-tone="success">Effective</span> : !x.effective_at ? <span className="mcp-badge">Never applied</span> : null}</span>
+                  <span className="history-entry-head"><strong>{isMode(x) ? 'Mode changed' : `Revision ${x.revision}`}</strong>{isMode(x) ? null : x.action === 'revoke' ? <span className="mcp-badge" data-tone="danger">Revoked</span> : x.revision === effective ? <span className="mcp-badge" data-tone="success">Effective</span> : null}</span>
                   {x.note ? <span className="history-entry-note">{x.note}</span> : null}
                   <span className="history-entry-meta">{initials(x) ? <span className="history-avatar" aria-hidden="true">{initials(x)}</span> : null}{author(x)}</span>
                   <time className="history-entry-time" dateTime={x.published_at}>{utc(x.published_at)}</time>
                 </span>
               </button>
             </li>)}</ol>}
-      <p className="history-sample">Revision numbers skip: saving a draft also takes a number.</p>
       {list.hasNextPage ? <p className="history-sample"><button type="button" className="rule-switch" disabled={list.isFetchingNextPage} onClick={() => void list.fetchNextPage()}>{list.isFetchingNextPage ? 'Loading…' : 'Load older entries'}</button></p> : null}
     </nav>
-    {selected === DRAFT && draft ? <article className="history-detail" aria-label="Draft">
-      <header className="history-detail-head"><div><span className="cp-admin-label">Not published</span><h4>Draft</h4></div></header>
-      <ChangeSummary title={draft.base ? `Changes from revision ${draft.base}` : 'Nothing is published yet'} changes={draft.changes} />
+    {selected === DRAFT && draft ? <article className="history-detail" aria-label="Proposal">
+      <header className="history-detail-head"><div><span className="cp-admin-label">Not in effect</span><h4>Proposal</h4></div></header>
+      <ChangeSummary title={draft.base ? `Changes from revision ${draft.base}` : 'Nothing is in effect yet'} changes={draft.changes} />
+      {draft.proposer ? <p className="cp-admin-muted">{draft.proposer}</p> : null}
       <ChangeList changes={draft.changes} />
-      <div><button type="button" className="cp-admin-button cp-admin-button--small" disabled={draft.busy || !!draft.blocker} title={draft.blocker} onClick={() => setPublishing(true)}>Publish</button></div>
+      <div><button type="button" className="cp-admin-button cp-admin-button--small" disabled={draft.busy || !!draft.blocker} title={draft.blocker} onClick={() => setPublishing(true)}>Approve</button></div>
     </article> : current && isMode(current) ? <article className="history-detail" aria-label="Mode changed">
       <header className="history-detail-head">
         <div><span className="cp-admin-label">Event</span><h4>Mode changed</h4></div>
@@ -112,7 +113,6 @@ export function RevisionHistory({ scope, agentId, agentName, initial, draft, onC
         <dl className="history-facts">
           <div><dt>{current.action === 'revoke' ? 'Revoked by' : 'Published by'}</dt><dd>{initials(current) ? <span className="history-avatar" aria-hidden="true">{initials(current)}</span> : null}{author(current)}</dd></div>
           <div><dt>When</dt><dd>{utc(current.published_at)}</dd></div>
-          <div><dt>Applied</dt><dd>{current.effective_at ? utc(current.effective_at) : <span className="cp-admin-muted">{current.revision === items[0]?.revision ? 'Not yet. Xokepoint is writing it to OpenFGA.' : 'Never. A newer revision replaced it before OpenFGA confirmed it.'}</span>}</dd></div>
         </dl>
       </header>
       {current.note ? <blockquote className="history-note"><span className="cp-admin-label">Why</span><p>{current.note}</p></blockquote> : <p className="history-note history-note--empty">No note was added to this revision.</p>}

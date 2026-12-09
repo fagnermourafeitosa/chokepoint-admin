@@ -29,7 +29,7 @@ const help = {
 function Conditions({ items, published, bindings, tool, onRemove }: { items: Condition[]; published: Condition[]; bindings: CatalogBinding[]; tool: string; onRemove: (id: string) => void }) {
   return <div className="relation-conditions">{items.length ? items.map(c => {
     const sentence = celSentence(c.expression, bindings, c.usage, tool);
-    return <article key={c.id} className="relation-condition"><header><Braces size={14} aria-hidden="true" /><strong>{c.name}</strong>{published.some(p => p.id === c.id) ? null : <span className="mcp-badge draft-badge">New in draft</span>}<button type="button" className="relation-icon-button" aria-label={`Remove ${c.name}`} onClick={() => onRemove(c.id)}><Trash2 size={14} /></button></header>
+    return <article key={c.id} className="relation-condition"><header><Braces size={14} aria-hidden="true" /><strong>{c.name}</strong>{published.some(p => p.id === c.id) ? null : <span className="mcp-badge draft-badge">New in proposal</span>}<button type="button" className="relation-icon-button" aria-label={`Remove ${c.name}`} onClick={() => onRemove(c.id)}><Trash2 size={14} /></button></header>
       {sentence ? <p className="rule-sentence rule-sentence--read"><CircleCheck size={14} aria-hidden="true" />Reads as: <strong>{sentence}</strong></p> : <code className="rule-expression">{c.expression}</code>}</article>;
   }) : <p className="cp-admin-muted">No rules.</p>}</div>;
 }
@@ -68,6 +68,6 @@ export function ToolPanel({ published, id, start, agentName, doc, onChange, onCl
       </section></Field>
     <AddRule key={c.id + start + (ruleOn ?? '')} serverId={c.serverId} tool={c.tool} start={start} field={ruleOn} onRule={k => { set({ conditions: [...c.conditions, k] }); setRuleOn(undefined); }} />
     <footer><button type="button" className="cp-admin-button cp-admin-button--danger-soft cp-admin-button--small" onClick={() => setRemoving(true)}><Trash2 size={14} aria-hidden="true" />Remove access</button>
-      {removing ? <ConfirmDialog title="Remove access" confirmLabel="Remove access" onClose={() => setRemoving(false)} onConfirm={() => { setRemoving(false); onChange(removal.doc); onClose(); }}><p><strong>{agentName}</strong> can no longer call <strong>{c.tool}</strong>, and its rules on this tool are removed. The tool stays on {server} for other agents. The change goes into the draft.</p></ConfirmDialog> : null}</footer>
+      {removing ? <ConfirmDialog title="Remove access" confirmLabel="Remove access" onClose={() => setRemoving(false)} onConfirm={() => { setRemoving(false); onChange(removal.doc); onClose(); }}><p><strong>{agentName}</strong> can no longer call <strong>{c.tool}</strong>, and its rules on this tool are removed. The tool stays on {server} for other agents. The change goes into the proposal.</p></ConfirmDialog> : null}</footer>
   </aside>;
 }

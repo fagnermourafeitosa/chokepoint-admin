@@ -32,7 +32,7 @@ function Section({ title, columns, rows, selected, onSelect, onRemove, readOnly 
 // The same relations as the graph, as tables. Better for keyboards and for long lists.
 // doc is what the view shows (filtered); source is the whole draft that edits change.
 // marks and removed (Admin 064): the kind of each changed relation in the Draft view, and the published
-// document of the removed ones, which stay as rows until the draft is published or discarded.
+// document of the removed ones, which stay as rows until the proposal is approved or discarded.
 type Props = { doc: Doc; source: Doc; selected?: Selection; onSelect: (s: Selection) => void; onChange: (d: Doc) => void; readOnly: boolean; marks?: Map<string, ChangeKind>; removed?: Doc };
 
 export function ListView({ doc, source, selected, onSelect, onChange, readOnly, marks, removed }: Props) {
@@ -48,7 +48,7 @@ export function ListView({ doc, source, selected, onSelect, onChange, readOnly, 
   const common = { selected, onSelect, onRemove: remove, readOnly };
   return <div className="delegation-list">
     <Section title="Who can delegate" columns={['Identity provider', 'Who', 'Kinds', 'Consent']} {...common}
-      rows={[...doc.scopes.map(sc => [sc, source] as const), ...gone.scopes.map(sc => [sc, gone] as const)].map(([sc, from]) => ({ select: { type: 'idp', issuer: sc.issuer }, label: idpName(catalog, sc.issuer), change: marks?.get(`idp:${sc.issuer}`), cells: [idpName(catalog, sc.issuer), (() => { const total = idpSubjects(catalog, sc.issuer, sc.kinds).length, n = from.delegations.filter(d => d.issuer === sc.issuer && sc.kinds.includes(d.kind)).length; return !catalog.directory(sc.issuer) ? `${n}` : n === total && total ? `All ${total}` : `${n} of ${total}`; })(), sc.kinds.map(k => (k === 'person' ? 'People' : 'Services')).join(', '), sc.consent ? `${sc.consent.name ?? sc.consent.recordedBy} · ${formatTime(sc.consent.recordedAt)}` : sc.confirmed ? 'Confirmed in this draft' : 'Not recorded'], expires: sc.expiresAt, conditions: 0 }))} />
+      rows={[...doc.scopes.map(sc => [sc, source] as const), ...gone.scopes.map(sc => [sc, gone] as const)].map(([sc, from]) => ({ select: { type: 'idp', issuer: sc.issuer }, label: idpName(catalog, sc.issuer), change: marks?.get(`idp:${sc.issuer}`), cells: [idpName(catalog, sc.issuer), (() => { const total = idpSubjects(catalog, sc.issuer, sc.kinds).length, n = from.delegations.filter(d => d.issuer === sc.issuer && sc.kinds.includes(d.kind)).length; return !catalog.directory(sc.issuer) ? `${n}` : n === total && total ? `All ${total}` : `${n} of ${total}`; })(), sc.kinds.map(k => (k === 'person' ? 'People' : 'Services')).join(', '), sc.consent ? `${sc.consent.name ?? sc.consent.recordedBy} · ${formatTime(sc.consent.recordedAt)}` : sc.confirmed ? 'Confirmed in this proposal' : 'Not recorded'], expires: sc.expiresAt, conditions: 0 }))} />
     <Section title="Servers and tools" columns={['Tool', 'Server']} {...common}
       rows={[...doc.capabilities, ...gone.capabilities].map(c => ({ select: { type: 'capability', id: c.id }, label: `${serverName(catalog, c.serverId)} · ${c.tool}`, change: marks?.get(`tool:${c.id}`), cells: [c.tool, serverName(catalog, c.serverId)], expires: c.expiresAt, conditions: c.conditions.length }))} />
   </div>;
