@@ -4,9 +4,9 @@
 - **Specification ID**: 069
 - **Date**: 2026-12-09
 - **Slug**: first-access-on-the-demo
-- **Status**: In Progress
+- **Status**: Waiting Approve
 - **Owner**: Admin — Overview, onboarding, account area
-- **Related Specification**: [052 — First-access Onboarding](052-2026-11-12-first-access-onboarding.md) (superseded in part), [051 — Account Area](051-2026-11-11-account-area.md), [Backend 117 — Demo Environment of the First Workspace](../../backend/specs/117-2026-12-09-demo-environment-of-the-first-workspace.md), [Backend 085 — First-workspace Sample](../../backend/specs/085-2026-11-12-first-workspace-sample.md), [029 — Agent Identity and Chokepoint Token Setup](029-2026-10-31-agent-identity-and-chokepoint-token-setup.md)
+- **Related Specification**: [052 — First-access Onboarding](052-2026-11-12-first-access-onboarding.md) (superseded in part), [051 — Account Area](051-2026-11-11-account-area.md), [Backend 117 — Demo Environment of the First Workspace](../../backend/specs/117-2026-12-09-demo-environment-of-the-first-workspace.md), [Backend 085 — First-workspace Sample](../../backend/specs/085-2026-11-12-first-workspace-sample.md), [070 — Workspace Permissions in the Admin](070-2026-12-09-workspace-permissions.md), [029 — Agent Identity and Chokepoint Token Setup](029-2026-10-31-agent-identity-and-chokepoint-token-setup.md)
 - **Visual reference**: prototype [`specs/prototypes/069-2026-12-09-first-access-on-the-demo/`](prototypes/069-2026-12-09-first-access-on-the-demo/), pages `/prototype/tour` (the tour, animated), `/prototype/demo-tour` (its stops side by side), `/prototype/first-steps`, `/prototype/first-call` and `/prototype/first-server`
 
 ---
@@ -47,11 +47,11 @@ Reaching a first call of one's own takes five steps of setup. The tour must show
 
 ## User Stories
 
-- [x] 1. As a person who just signed up, I want to see the product working with examples, so that I understand it before I set up anything.
-- [x] 2. As a person who just signed up, I want my Sandbox and Production without examples, so that every record and alert there is mine.
-- [x] 3. As a new administrator, I want to see the next step of my setup and what is already done, so that I reach the first call.
-- [x] 4. As a new administrator, I want a server example that already has the values of my environment, so that my MCP server accepts the token on the first discovery.
-- [x] 5. As a developer, I want the first call from Claude Code or from my service, so that I reach it with the client I really use.
+- [ ] 1. As a person who just signed up, I want to see the product working with examples, so that I understand it before I set up anything.
+- [ ] 2. As a person who just signed up, I want my Sandbox and Production without examples, so that every record and alert there is mine.
+- [ ] 3. As a new administrator, I want to see the next step of my setup and what is already done, so that I reach the first call.
+- [ ] 4. As a new administrator, I want a server example that already has the values of my environment, so that my MCP server accepts the token on the first discovery.
+- [ ] 5. As a developer, I want the first call from Claude Code or from my service, so that I reach it with the client I really use.
 
 ---
 
@@ -77,6 +77,7 @@ Reaching a first call of one's own takes five steps of setup. The tour must show
 8. **The first call, two ways in one step** (user, 2026-12-09). "Make a call" opens the dialog "Make the first call", "The call shows in Investigate, and the step is done.", with two inner tabs, Claude Code and Service, and the MCP server of the environment. Claude Code: the `claude mcp add` command with `--client-id` and the MCP URL of the server, then `/mcp` and the login with the identity provider, then a tool. Service: the agent, and a Python example that gets the service token with `client_credentials` from the identity provider, exchanges it with the key file of the agent (`private_key_jwt`, RFC 8693) and calls a tool through the platform (Backend 027, `presence: headless`). The footer has Close and Open Investigate. Labels approved by the user.
 9. **Quick setup per framework** (user, 2026-12-09): Python (FastMCP) and TypeScript (official MCP SDK), the two most used SDKs for MCP servers; more frameworks later through the same component. The quick setup is in the connection dialog, under the three values, with a Framework select, and replaces its collapsed "Example: FastMCP" (Admin 029). This follows the quick setup per stack of Auth0, whose new tenant starts with the registration of the first application ([Auth0, Get started](https://auth0.com/docs/get-started)).
 10. **Each empty screen has one obvious action** (market practice: one action to create the first item, and a line on what will appear, [Supademo, Onboarding UX best practices](https://supademo.com/blog/onboarding-ux-best-practices)).
+11. **The guide and the tour follow the permissions of the workspace** (Admin 070; user, 2026-12-09). The steps of the guide create records, so only a person who can edit the workspace (`can_edit`) sees the guide; a viewer, the published login of the public demo included, sees the full Overview, as before. The tour stops on screens of Access and Investigate, so a member, who sees the dashboard only (no `can_view`), has no tour and no Take the tour. "Manage environments…" shows only to a person who manages the workspace (`can_manage`), who is the one who opens its detail. The Demo environment is linked to its workspace in the platform store, so every role of the workspace reaches it (Backend 116, Backend 117).
 
 ### Rejected options
 
