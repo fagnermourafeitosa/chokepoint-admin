@@ -3,7 +3,7 @@
 - **Specification ID**: 070
 - **Date**: 2026-12-09
 - **Slug**: workspace-permissions
-- **Status**: Proposed
+- **Status**: In Progress
 - **Owner**: Admin (`src/features/auth`, `src/features/account`, `src/features/overview`, `src/app`, `src/layouts`)
 - **Related Specification**: [Backend 116 — Environment Roles in OpenFGA](../../backend/specs/116-2026-11-30-environment-roles-in-openfga.md)
 
