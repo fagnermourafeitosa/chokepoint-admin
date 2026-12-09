@@ -8,7 +8,7 @@ import { PreparingSteps, preparingDelay } from '../onboarding/PreparingSteps';
 
 const failure = (error: unknown, conflict: string) =>
   error instanceof HttpError && error.status === 409 ? conflict
-    : error instanceof HttpError && error.status === 403 ? 'Only an admin of this workspace can do this.'
+    : error instanceof HttpError && error.status === 403 ? 'Only a superadmin of this workspace can do this.'
       : 'The request failed. Try again.';
 
 // Admin 051, item 8. The idempotency key stays while the name stays.

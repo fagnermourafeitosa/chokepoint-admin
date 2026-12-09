@@ -8,6 +8,7 @@ import { AccountTabs } from './AccountLayout';
 import { DeleteWorkspaceDialog } from './dialogs';
 import { accountApi, previewKey } from './api';
 import { byEnvironmentOrder, environmentLabel } from '../auth/environments';
+import { canManage } from '../auth/permissions';
 
 
 // Admin 051, items 10 to 13: the name and the environments of one workspace.
@@ -16,7 +17,8 @@ export function WorkspaceDetailPage() {
   const { tenantId } = useParams();
   const workspace = auth.workspaces.find(item => item.tenant_id === tenantId);
   if (auth.contextLoading) return <main id="main-content" className="admin-page cp-admin-container"><AccountTabs /><p role="status">Loading the workspace…</p></main>;
-  if (!workspace) return <Navigate to="/account/workspaces" replace />;
+  // Admin 070: only can_manage renames and deletes a workspace.
+  if (!workspace || !canManage(workspace)) return <Navigate to="/account/workspaces" replace />;
   return <WorkspaceForm key={workspace.tenant_id} workspace={workspace} />;
 }
 
@@ -53,7 +55,7 @@ function WorkspaceForm({ workspace }: { workspace: Workspace }) {
       void client.invalidateQueries({ queryKey: previewKey });
       back();
     } catch (e) {
-      setError(e instanceof HttpError && e.status === 403 ? 'Only an admin of this workspace can rename it.' : e instanceof HttpError && e.status === 400 ? 'Use a name of 1 to 100 characters.' : 'The name could not be saved. Try again.');
+      setError(e instanceof HttpError && e.status === 403 ? 'Only a superadmin of this workspace can rename it.' : e instanceof HttpError && e.status === 400 ? 'Use a name of 1 to 100 characters.' : 'The name could not be saved. Try again.');
       setBusy(false);
     }
   }

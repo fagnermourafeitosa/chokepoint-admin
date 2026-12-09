@@ -2,6 +2,7 @@ import { useNavigate } from "react-router";
 import { useAuth } from "../../features/auth/AuthContext";
 import { byEnvironmentOrder, environmentLabel } from "../../features/auth/environments";
 import { isDemoSession } from "../../features/demo/demo";
+import { canManage } from "../../features/auth/permissions";
 import type { Environment } from "../../app/context/AdminEnvironmentContext";
 import { Check, ChevronDown } from "lucide-react";
 import { Dropdown } from "../ui/dropdown/Dropdown";
@@ -13,7 +14,8 @@ type EnvironmentSelectorProps = {
 
 // Admin 069, decision 4: Production, Sandbox and Demo, in that order, with Demo in light gray. Below them,
 // a separator and "Manage environments…", which opens the detail of the open workspace in the account area.
-// The public demo has no account area (Admin 066), so it has no such link.
+// The public demo has no account area (Admin 066), and only a person who manages the workspace opens its
+// detail (Admin 070), so the others have no such link.
 export function EnvironmentSelector({
   value,
   onChange,
@@ -21,7 +23,7 @@ export function EnvironmentSelector({
   const a = useAuth();
   const navigate = useNavigate();
   const environments = [...a.environments].sort(byEnvironmentOrder);
-  const manage = a.workspace && !isDemoSession(a.session) ? a.workspace.tenant_id : undefined;
+  const manage = a.workspace && canManage(a.workspace) && !isDemoSession(a.session) ? a.workspace.tenant_id : undefined;
   return (
     <Dropdown
       group="admin-header"

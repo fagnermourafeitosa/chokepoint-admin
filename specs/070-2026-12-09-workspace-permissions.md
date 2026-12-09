@@ -3,7 +3,7 @@
 - **Specification ID**: 070
 - **Date**: 2026-12-09
 - **Slug**: workspace-permissions
-- **Status**: In Progress
+- **Status**: Implemented
 - **Owner**: Admin (`src/features/auth`, `src/features/account`, `src/features/overview`, `src/app`, `src/layouts`)
 - **Related Specification**: [Backend 116 — Environment Roles in OpenFGA](../../backend/specs/116-2026-11-30-environment-roles-in-openfga.md)
 
@@ -48,22 +48,22 @@ No new screen and no new layout: the change removes actions and navigation items
 
 ## User Stories
 
-- [ ] 1. As a superadmin, I want the Workspaces table to show my role and the Edit and Delete actions, so that I manage my workspaces as before.
-- [ ] 2. As a person who is not superadmin of a workspace, I want no Edit or Delete on it, so that I never meet a refused action.
-- [ ] 3. As a person, I want Barricade and Events export to list only the workspaces I can edit, so that every save I make is accepted.
-- [ ] 4. As a member, I want to see only the dashboard of my workspace, without screens that answer errors.
+- [x] 1. As a superadmin, I want the Workspaces table to show my role and the Edit and Delete actions, so that I manage my workspaces as before.
+- [x] 2. As a person who is not superadmin of a workspace, I want no Edit or Delete on it, so that I never meet a refused action.
+- [x] 3. As a person, I want Barricade and Events export to list only the workspaces I can edit, so that every save I make is accepted.
+- [x] 4. As a member, I want to see only the dashboard of my workspace, without screens that answer errors.
 
 ---
 
 ## Acceptance Criteria
 
-- [ ] `Workspace` has `permissions` and no `role`; `npm run check` passes.
-- [ ] Workspaces table: role label from permissions; Edit and Delete only with `can_manage`; PII switches enabled only with `can_edit`; PII column a dash without `can_view`.
-- [ ] Workspace page without `can_manage` returns to the Workspaces list.
-- [ ] Barricade and Events export list only workspaces with `can_edit`.
-- [ ] Member: navigation shows only Overview; Access and Investigate addresses go to the Overview; the Overview shows no Inbox and no quick incident search, and no request answers 403.
-- [ ] `npm run build` passes.
-- [ ] Functional test: [070-2026-12-09-workspace-permissions.md](functional-tests/070-2026-12-09-workspace-permissions.md)
+- [x] `Workspace` has `permissions` and no `role`; `npm run check` passes (2026-12-09).
+- [x] Workspaces table: role label from permissions; Edit and Delete only with `can_manage`; PII switches enabled only with `can_edit`; PII column a dash without `can_view`.
+- [x] Workspace page without `can_manage` returns to the Workspaces list.
+- [x] Barricade and Events export list only workspaces with `can_edit`.
+- [x] Member: navigation shows only Overview; Access and Investigate addresses go to the Overview; the Overview shows no Inbox and no quick incident search, and no request answers 403.
+- [x] `npm run build` passes.
+- [x] Functional test: [070-2026-12-09-workspace-permissions.md](functional-tests/070-2026-12-09-workspace-permissions.md)
 
 ---
 

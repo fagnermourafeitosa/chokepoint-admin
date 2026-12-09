@@ -7,6 +7,7 @@ import { Tooltip } from '../../components/ui/tooltip/Tooltip';
 import { useAuth } from '../auth/AuthContext';
 import { environmentParam } from '../auth/useAuthState';
 import { isDemoSession } from '../demo/demo';
+import { canView } from '../auth/permissions';
 import { guideSteps } from './guide-steps';
 import { useFirstSteps } from './first-steps-api';
 import { tourStops, type StopAction } from './tourStops';
@@ -120,7 +121,10 @@ export function FirstAccessTour() {
   const sandbox = auth.environments.find(environment => environment.name === 'sandbox');
   const inDemo = auth.environment?.name === 'demo';
   const publicDemo = isDemoSession(auth.session);
-  const scope = auth.session && auth.workspace && auth.environment && !inDemo
+  // Admin 070: the stops and the guide are screens of Access and Investigate, which a member (no can_view)
+  // does not open, so a member has no tour.
+  const viewer = canView(auth.workspace);
+  const scope = viewer && auth.session && auth.workspace && auth.environment && !inDemo
     ? { userId: auth.session.user.id, tenantId: auth.workspace.tenant_id, environmentId: auth.environment.id } : undefined;
   const steps = useFirstSteps(scope);
   const stops = demo ? stopsWithDemo : stopsWithoutDemo;
@@ -177,10 +181,10 @@ export function FirstAccessTour() {
   }, [starting, inDemo]);
 
   useEffect(() => {
-    if ((demo || publicDemo) && !seen()) start();
+    if (viewer && (demo || publicDemo) && !seen()) start();
     // The tour starts by itself once, when the workspace with a Demo environment opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [demo?.id, publicDemo]);
+  }, [demo?.id, publicDemo, viewer]);
 
   // Admin 069, decision 6: in Sandbox and Production, Take the tour opens the guide of the first steps while a
   // step is open, and the tour once the five steps are done. In Demo it opens the tour.
@@ -215,7 +219,7 @@ export function FirstAccessTour() {
     />
     {/* Admin 058: bottom left, the height of the footer buttons, with a tour icon. A page with a footer of
         actions (the tool review) gives it a slot, so it shares the line of its buttons. */}
-    {run ? null : <TourSlot><span className="first-access-restart"><Tooltip content="Take the tour"><button type="button" className="cp-admin-button cp-admin-button--secondary first-access-restart-button" aria-label="Take the tour" onClick={takeTheTour}><Route size={18} aria-hidden="true" /></button></Tooltip></span></TourSlot>}
+    {run || !viewer ? null : <TourSlot><span className="first-access-restart"><Tooltip content="Take the tour"><button type="button" className="cp-admin-button cp-admin-button--secondary first-access-restart-button" aria-label="Take the tour" onClick={takeTheTour}><Route size={18} aria-hidden="true" /></button></Tooltip></span></TourSlot>}
   </>;
 }
 

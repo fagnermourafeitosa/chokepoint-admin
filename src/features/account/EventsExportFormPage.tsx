@@ -10,6 +10,7 @@ import { OneTimeSecret } from '../../components/ui/secret/OneTimeSecret';
 import { TracePager } from '../investigate/TraceUI';
 import '../investigate/investigate.css';
 import { useAuth } from '../auth/AuthContext';
+import { canEdit } from '../auth/permissions';
 import { AccountTabs } from './AccountLayout';
 import { deliveredAt, DeleteDestinationDialog, environmentLabel } from './EventsExportPage';
 import { destinationsKey, eventsExportApi, type Destination, type DestinationInput, type DestinationType, type ExportEnvironment, type OTLPProtocol, type TestResult } from './events-export-api';
@@ -72,7 +73,7 @@ function DestinationForm({ destination }: { destination?: Destination }) {
   const [deleting, setDeleting] = useState(false);
   const [rotating, setRotating] = useState(false);
   const [secret, setSecret] = useState<string>(() => (location.state as { secret?: string } | null)?.secret ?? '');
-  const workspaces = auth.workspaces.filter(w => (w.role ?? 'admin') === 'admin');
+  const workspaces = auth.workspaces.filter(canEdit);
   const shown = workspaces.slice((workspacePage - 1) * workspacePageSize, workspacePage * workspacePageSize);
 
   function input(): DestinationInput {

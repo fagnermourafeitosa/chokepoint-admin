@@ -6,6 +6,7 @@ import { HttpError } from '../../api/http-client';
 import { UnsavedChangesDialog } from '../../components/ui/dialog/UnsavedChangesDialog';
 import { SelectMenu } from '../../components/ui/dropdown/SelectMenu';
 import { useAuth } from '../auth/AuthContext';
+import { canEdit } from '../auth/permissions';
 import { AccountTabs } from './AccountLayout';
 import { BarricadeHistory } from './BarricadeHistory';
 import { BehaviorDriftEditor } from './BehaviorDriftEditor';
@@ -27,7 +28,7 @@ const status = (on: boolean | undefined) => ({ on: !!on, label: on ? 'PII filter
 export function BarricadePage() {
   const auth = useAuth();
   const client = useQueryClient();
-  const workspaces = auth.workspaces.filter(w => (w.role ?? 'admin') === 'admin');
+  const workspaces = auth.workspaces.filter(canEdit);
   const [chosenWorkspace, setWorkspace] = useState<string>();
   const [chosenEnvironment, setEnvironment] = useState<string>();
   const [showHistory, setShowHistory] = useState(false);
