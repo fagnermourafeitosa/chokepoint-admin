@@ -3,7 +3,7 @@
 - **Specification ID**: 071
 - **Date**: 2026-12-12
 - **Slug**: test-rules-against-a-sample-call
-- **Status**: Not Implemented
+- **Status**: In Progress
 - **Owner**: Admin — Access and Permissions (tool panel, rule editor, review panel)
 - **Related Specification**: [Backend 120 — Test the Rules of a Tool Against a Sample Call](../../backend/specs/120-2026-12-12-test-rules-against-a-sample-call.md) (the route, the result contract and the open questions on scope, attribute values, totals, comparison, saved samples and replay)
 - **Related Specification**: [048 — Relation Side Panel](048-2026-11-06-relation-side-panel.md) (tool panel and rule editor)
