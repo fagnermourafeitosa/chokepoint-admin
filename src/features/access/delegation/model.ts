@@ -74,6 +74,10 @@ export function fromDocument(d: PermissionDocument, catalog: Catalog): Doc {
   };
 }
 
+// The record of one rule of a link, as the permission document and the rule test send it.
+export const conditionRecord = (k: Condition, serverId: string, tool: string): ConditionRecord =>
+  ({ id: k.id, name: k.name, server_id: serverId, tool, expression: k.expression, required_bindings: k.bindings, required_limits: k.limits, ...(k.usage.length ? { usage: k.usage.map(usageToRecord) } : {}) });
+
 export function toDocument(doc: Doc): PermissionDocument {
   return {
     scopes: doc.scopes.map(s => ({ identity_connection_id: s.issuer, kinds: s.kinds, expires_at: toTime(s.expiresAt), consent: s.consent ? { source: 'administrator', recorded_by: s.consent.recordedBy, recorded_at: s.consent.recordedAt } : s.confirmed ? { source: 'administrator' } : null,
@@ -83,7 +87,7 @@ export function toDocument(doc: Doc): PermissionDocument {
     delegations: doc.delegations.filter(x => doc.scopes.some(s => s.issuer === x.issuer && s.kinds.includes(x.kind)) && !isBlocked(doc, x.issuer, x.subject)).map(x => ({ identity_connection_id: x.issuer, subject: x.subject, kind: x.kind })),
     capabilities: doc.capabilities.map(c => ({ server_id: c.serverId, tool: c.tool, expires_at: toTime(c.expiresAt) })),
     resources: doc.resources.map(r => ({ server_id: r.serverId, type: r.kind, id: r.value })),
-    conditions: doc.capabilities.flatMap(c => c.conditions.map((k): ConditionRecord => ({ id: k.id, name: k.name, server_id: c.serverId, tool: c.tool, expression: k.expression, required_bindings: k.bindings, required_limits: k.limits, ...(k.usage.length ? { usage: k.usage.map(usageToRecord) } : {}) }))),
+    conditions: doc.capabilities.flatMap(c => c.conditions.map(k => conditionRecord(k, c.serverId, c.tool))),
     blocked: doc.blocked.map(b => ({ identity_connection_id: b.issuer, subject: b.subject, ...(b.reason ? { reason: b.reason } : {}) })),
   };
 }

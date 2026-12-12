@@ -3,7 +3,7 @@
 - **Specification ID**: 071
 - **Date**: 2026-12-12
 - **Slug**: test-rules-against-a-sample-call
-- **Status**: In Progress
+- **Status**: Implemented
 - **Owner**: Admin — Access and Permissions (tool panel, rule editor, review panel)
 - **Related Specification**: [Backend 120 — Test the Rules of a Tool Against a Sample Call](../../backend/specs/120-2026-12-12-test-rules-against-a-sample-call.md) (the route, the result contract and the open questions on scope, attribute values, totals, comparison, saved samples and replay)
 - **Related Specification**: [048 — Relation Side Panel](048-2026-11-06-relation-side-panel.md) (tool panel and rule editor)
@@ -63,19 +63,19 @@ Raw CEL that reads a misspelled argument compiles and is saved. After approval e
 
 ## User Stories
 
-- [ ] 1. As an administrator, I want a test area in the tool panel, next to the rules, so that I test the rules where I write them.
-- [ ] 2. As an administrator, I want one field per tool argument that the rules read, typed by the schema (number, text, boolean), so that I type a sample call without writing JSON.
-- [ ] 3. As an administrator, I want one field per trusted attribute that the rules read, labelled like the rule editor (`subject.refund_limit · number — Acme Employee Directory / Employee profile`), so that I know what each value stands for.
-- [ ] 4. As an administrator, I want one input per limit line, phrased as what happened before (for example "already refunded to this customer in the last 24 hours"), so that I test the call that crosses the limit.
-- [ ] 5. As an administrator, I want the rule I am editing to be part of the test before I add it to the proposal, so that I fix it before it goes anywhere.
-- [ ] 6. As an administrator, I want each rule in order with **Passed**, **Failed** or **Not evaluated**, so that I see which rule stops the call.
-- [ ] 7. As an administrator, I want a failed rule to show **Rule not met:** or **Limit reached:** and the failed clause as a sentence, as in the decision inspector, so that I learn one vocabulary.
-- [ ] 8. As an administrator, I want a limit line to show the total it read, including the sample call, so that I understand why it failed.
-- [ ] 9. As an administrator, I want a rule that cannot be evaluated to say which argument or attribute is missing, so that I fix the CEL.
-- [ ] 10. As an administrator, I want arguments that do not match the schema to be reported before the rules, so that I do not trust a sample the platform would refuse.
-- [ ] 11. As an administrator, I want a notice that the test does not check delegation, grants, sources, Barricade, the lethal trifecta or the mode, so that I do not read a pass as permission to call.
-- [ ] 12. As an administrator, I want the test to leave no trace in Investigate, the Inbox, the Overview or the events export, so that I can test in Production.
-- [ ] 13. As a read-only administrator, I want the test hidden or disabled like the other edit actions, so that the screen matches my role.
+- [x] 1. As an administrator, I want a test area in the tool panel, next to the rules, so that I test the rules where I write them.
+- [x] 2. As an administrator, I want one field per tool argument that the rules read, typed by the schema (number, text, boolean), so that I type a sample call without writing JSON.
+- [x] 3. As an administrator, I want one field per trusted attribute that the rules read, labelled like the rule editor (`subject.refund_limit · number — Acme Employee Directory / Employee profile`), so that I know what each value stands for.
+- [x] 4. As an administrator, I want one input per limit line, phrased as what happened before (for example "already refunded to this customer in the last 24 hours"), so that I test the call that crosses the limit.
+- [x] 5. As an administrator, I want the rule I am editing to be part of the test before I add it to the proposal, so that I fix it before it goes anywhere.
+- [x] 6. As an administrator, I want each rule in order with **Passed**, **Failed** or **Not evaluated**, so that I see which rule stops the call.
+- [x] 7. As an administrator, I want a failed rule to show **Rule not met:** or **Limit reached:** and the failed clause as a sentence, as in the decision inspector, so that I learn one vocabulary.
+- [x] 8. As an administrator, I want a limit line to show the total it read, including the sample call, so that I understand why it failed.
+- [x] 9. As an administrator, I want a rule that cannot be evaluated to say which argument or attribute is missing, so that I fix the CEL.
+- [x] 10. As an administrator, I want arguments that do not match the schema to be reported before the rules, so that I do not trust a sample the platform would refuse.
+- [x] 11. As an administrator, I want a notice that the test does not check delegation, grants, sources, Barricade, the lethal trifecta or the mode, so that I do not read a pass as permission to call.
+- [x] 12. As an administrator, I want the test to leave no trace in Investigate, the Inbox, the Overview or the events export, so that I can test in Production.
+- [x] 13. As a read-only administrator, I want the test hidden or disabled like the other edit actions, so that the screen matches my role.
 
 ---
 
@@ -169,15 +169,15 @@ The open questions of Backend 120 (scope, attribute values, earlier totals, comp
 
 ## Acceptance Criteria
 
-- [ ] 1. The test area shows one input per argument, trusted attribute and limit line that the rules read.
-- [ ] 2. The result lists each rule in order with its state, reason, failed clause and usage value, in the decision inspector's words.
-- [ ] 3. The rule open in the editor is tested before it is added to the proposal.
-- [ ] 4. Schema mismatches and evaluation errors are shown by name, never as a pass.
-- [ ] 5. The notice of what the test does not cover is shown with every result.
-- [ ] 6. A test leaves no trace in Investigate, the Inbox, the Overview or the events export.
-- [ ] 7. The open questions here and in Backend 120 are answered by the user before approval.
-- [ ] 8. Functional test: [071-2026-12-12-test-rules-against-a-sample-call](functional-tests/071-2026-12-12-test-rules-against-a-sample-call.md).
-- [ ] 9. `npm run check` and `npm run build` pass.
+- [x] 1. The test area shows one input per argument, trusted attribute and limit line that the rules read. Evidence: S1; every argument of the schema is listed, the ones the rules read first (Implementation Decision 1, 2026-12-12).
+- [x] 2. The result lists each rule in order with its state, reason, failed clause and usage value, in the decision inspector's words.
+- [x] 3. The rule open in the editor is tested before it is added to the proposal.
+- [x] 4. Schema mismatches and evaluation errors are shown by name, never as a pass.
+- [x] 5. The notice of what the test does not cover is shown with every result.
+- [x] 6. A test leaves no trace in Investigate, the Inbox, the Overview or the events export. Evidence: S1 (Overview 24 calls before and after, no API log line); the rule tester has no trace, usage, signal or outbox port (Backend 120, code inspection).
+- [x] 7. The open questions here and in Backend 120 are answered by the user before approval.
+- [x] 8. Functional test: [071-2026-12-12-test-rules-against-a-sample-call](functional-tests/071-2026-12-12-test-rules-against-a-sample-call.md). Evidence: S1 to S5 passed 2026-12-12.
+- [x] 9. `npm run check` and `npm run build` pass. Evidence: both pass on the branch, 2026-12-12.
 
 ---
 

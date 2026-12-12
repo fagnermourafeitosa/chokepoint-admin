@@ -37,6 +37,21 @@ export type RevisionPage = { items: Revision[]; total: number; page: number; pag
 // A resource that the effective mapping of a managed tool projects (Backend 037).
 export type ServerResourceType = { tool: string; type: string; argument: string | null };
 
+// The rule test of Backend 120 (Implementation Decision 12a): the rules of one link as the editor holds
+// them and a sample call; the result of each rule in order, for the proposal and for what is in effect.
+// The sample is never stored or logged.
+export type RuleSample = {
+  arguments: Record<string, unknown>;
+  attributes?: Partial<Record<'subject' | 'resource', Record<string, Record<string, unknown>>>>;
+  earlier?: Record<string, { total?: number; values?: string[]; seen?: boolean }>;
+  limits?: Record<string, unknown>;
+};
+export type RuleTestRequest = { server_id: string; tool: string; rules: ConditionRecord[]; sample: RuleSample };
+export type RuleTestErrorCode = 'missing_argument' | 'missing_attribute' | 'invalid_usage' | 'evaluation_failed';
+export type RuleTestRule = { id: string; name: string; state: 'passed' | 'failed' | 'not_evaluated' | 'error'; reason?: 'condition' | 'reach_limit'; clause?: string; usage?: { id: string; operator: UsageOperator; value: unknown }[]; error?: { code: RuleTestErrorCode; name?: string } };
+export type RuleTestRules = { result: 'allowed' | 'denied' | 'error'; reason?: string; rules: RuleTestRule[] };
+export type RuleTestResult = { schema: { valid: boolean; errors: string[] }; proposal?: RuleTestRules; in_effect?: RuleTestRules; not_covered: string[] };
+
 export const emptyDocument = (): PermissionDocument => ({ scopes: [], delegations: [], capabilities: [], resources: [], conditions: [], blocked: [] });
 export const delegationKey = (s: AgentScope, id: string) => ['agent-permissions', s.userId, s.tenantId, s.environmentId, id] as const;
 export const revisionsKey = (s: AgentScope, id: string) => [...delegationKey(s, id), 'revisions'] as const;
@@ -55,6 +70,8 @@ export const permissionApi = {
   discard: (s: AgentScope, id: string, signal: AbortSignal) => httpClient<Configuration>(`${path(s, id)}/proposal`, { method: 'DELETE', signal }),
   revisions: (s: AgentScope, id: string, page: number, signal: AbortSignal) => httpClient<RevisionPage>(`${path(s, id)}/revisions?page=${page}&page_size=20`, { signal }),
   revision: (s: AgentScope, id: string, revision: number, signal: AbortSignal) => httpClient<Revision>(`${path(s, id)}/revisions/${revision}`, { signal }),
+  // A rule test changes nothing (Backend 120 Implementation Decision 4).
+  ruleTest: (s: AgentScope, id: string, request: RuleTestRequest, signal: AbortSignal) => httpClient<RuleTestResult>(`${path(s, id)}/rule-test`, { method: 'POST', json: request, signal }),
 };
 
 export const resourceTypesApi = {

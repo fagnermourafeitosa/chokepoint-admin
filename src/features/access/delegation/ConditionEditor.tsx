@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { CircleCheck, Code, Info } from 'lucide-react';
 import { findTool, type Condition } from './model';
 import { useCatalog } from './catalog';
@@ -10,7 +10,8 @@ import { howLimitsCount, limitComplete, type Usage } from './usage';
 // attributes, limit lines that read earlier calls of the agent (Admin 054), and Reads as.
 // Instance limits are not offered in the Admin. initialField opens the rule on one argument.
 // The builder writes the CEL; raw CEL is an advanced, one-way escape hatch.
-export function ConditionEditor({ serverId, tool, initialField, onSave, onCancel }: { serverId: string; tool: string; initialField?: string; onSave: (c: Condition) => void; onCancel: () => void }) {
+// onDraft receives the rule as it stands, so that Test rules tests it before it is added (Admin 071).
+export function ConditionEditor({ serverId, tool, initialField, onSave, onCancel, onDraft }: { serverId: string; tool: string; initialField?: string; onSave: (c: Condition) => void; onCancel: () => void; onDraft?: (c: Condition | undefined) => void }) {
   const { catalog } = useCatalog();
   const base = useMemo(() => ruleFields(catalog, serverId, tool), [catalog, serverId, tool]);
   const fields: RuleField[] = base;
@@ -27,6 +28,17 @@ export function ConditionEditor({ serverId, tool, initialField, onSave, onCancel
   const ready = name.trim() !== '' && (raw !== undefined ? raw.trim() !== '' && limits.every(limitComplete) : ruleComplete(rule, fields, limits));
   const bindings = ruleBindings(rule, fields), required = ruleLimits(rule, fields);
   // Each new limit line gets a new identity: a saved change starts its totals from zero (Backend 087 Implementation Decision 13).
+  // The draft keeps one identity while the editor is open.
+  const [draftId] = useState(() => crypto.randomUUID());
+  const testable = cel.trim() !== '' && limits.every(limitComplete);
+  const draftKey = testable ? JSON.stringify({ name: name.trim(), cel: cel.trim(), bindings, required, limits }) : '';
+  useEffect(() => {
+    if (!onDraft) return;
+    if (!draftKey) { onDraft(undefined); return; }
+    const d = JSON.parse(draftKey) as { name: string; cel: string; bindings: string[]; required: string[]; limits: Usage[] };
+    onDraft({ id: draftId, name: (d.name || 'Rule being edited').slice(0, 80), expression: d.cel, bindings: d.bindings, limits: d.required, usage: d.limits });
+  }, [draftKey, draftId, onDraft]);
+  useEffect(() => () => onDraft?.(undefined), [onDraft]);
   const addLimit = () => setLimits([...limits, { id: crypto.randomUUID(), operator: 'count_calls', windowValue: 1, windowUnit: 'hours', compare: 'le', limit: '' }]);
   const limitLines = limits.map(u => <LimitClause key={u.id} usage={u} tool={tool} params={params} tools={tools} onChange={next => setLimits(limits.map(x => (x.id === u.id ? next : x)))} onRemove={() => setLimits(limits.filter(x => x.id !== u.id))} />);
   return <div className="condition-editor">

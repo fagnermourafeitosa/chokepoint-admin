@@ -57,6 +57,8 @@
 .cp-admin-dialog--wide { --cp-admin-layout-dialog: var(--cp-admin-layout-dialog-wide); }
 
 /* Side panel: a native modal dialog on the right edge of the window. */
+/* A modal side panel keeps the only scroll bar: the page behind it does not scroll. */
+html:has(.cp-admin-side-panel[open]) { overflow: hidden; }
 .cp-admin-side-panel {
   position: fixed;
   inset: 0 0 0 auto;

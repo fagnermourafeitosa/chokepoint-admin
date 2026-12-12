@@ -1,4 +1,6 @@
 import { useState, type ReactNode } from 'react';
+import type { AgentScope } from '../agent-api';
+import { RuleTest } from './RuleTest';
 import { ArrowRight, Braces, CircleCheck, CircleHelp, Database, Plus, Trash2 } from 'lucide-react';
 import { Tooltip } from '../../../components/ui/tooltip/Tooltip';
 import { ConfirmDialog } from '../../../components/ui/dialog/ConfirmDialog';
@@ -35,27 +37,33 @@ function Conditions({ items, published, bindings, tool, onRemove }: { items: Con
 }
 
 // Add rule opens the rule editor at once. The expiration of the tool is its own section (Expires).
-function AddRule({ serverId, tool, start, field, onRule }: { serverId: string; tool: string; start: boolean; field?: string; onRule: (c: Condition) => void }) {
+function AddRule({ serverId, tool, start, field, onRule, onDraft }: { serverId: string; tool: string; start: boolean; field?: string; onRule: (c: Condition) => void; onDraft: (c: Condition | undefined) => void }) {
   const [open, setOpen] = useState(!!field || start);
-  if (open) return <ConditionEditor serverId={serverId} tool={tool} initialField={field} onCancel={() => setOpen(false)} onSave={c => { onRule(c); setOpen(false); }} />;
+  if (open) return <ConditionEditor serverId={serverId} tool={tool} initialField={field} onDraft={onDraft} onCancel={() => setOpen(false)} onSave={c => { onRule(c); setOpen(false); }} />;
   return <button type="button" className="cp-admin-button cp-admin-button--secondary cp-admin-button--small relation-add-button" onClick={() => setOpen(true)}><Plus size={14} aria-hidden="true" />Add rule</button>;
 }
 
 
-type Props = { published: Doc; id: string; start: boolean; agentName: string; doc: Doc; onChange: (d: Doc) => void; onClose: () => void; onContextSources: () => void };
+type Props = { scope: AgentScope; agentId: string; published: Doc; id: string; start: boolean; agentName: string; doc: Doc; onChange: (d: Doc) => void; onClose: () => void; onContextSources: () => void };
 
-export function ToolPanel({ published, id, start, agentName, doc, onChange, onClose, onContextSources }: Props) {
+export function ToolPanel({ scope, agentId, published, id, start, agentName, doc, onChange, onClose, onContextSources }: Props) {
   const { catalog } = useCatalog();
   const [removing, setRemoving] = useState(false);
   const [ruleOn, setRuleOn] = useState<string>();
+  // The rule open in the editor, tested before it is added to the proposal (Admin 071).
+  const [draft, setDraft] = useState<Condition>();
   const c = doc.capabilities.find(x => x.id === id);
   if (!c) return null;
   const set = (patch: Partial<typeof c>) => onChange({ ...doc, capabilities: doc.capabilities.map(x => (x.id === c.id ? { ...x, ...patch } : x)) });
   const server = serverName(catalog, c.serverId);
   const bindings = catalog.bindings(c.serverId, c.tool);
   const removal = withoutCapability(doc, c.id);
+  const effective = published.capabilities.find(x => x.id === c.id)?.conditions ?? [];
+  const tested = draft ? [...c.conditions, draft] : c.conditions;
   return <aside className="relation-panel relation-sections" aria-label="Selected relation">
     <ExpiresField value={c.expiresAt} onChange={v => set({ expiresAt: v })} never={`${agentName} can call ${c.tool} until you remove it.`} ends={`After this day (UTC), ${agentName} can no longer call ${c.tool}. Its calls are denied.`} />
+    {/* Test rules sits above the rules, in its own block, so it is seen (decided 2026-12-12). */}
+    {tested.length || effective.length ? <RuleTest scope={scope} agentId={agentId} serverId={c.serverId} tool={c.tool} rules={tested} effective={effective} /> : null}
     <Field label="Rules" help={help.rules} name="rules"><Conditions items={c.conditions} bindings={bindings} tool={c.tool} published={published.capabilities.find(x => x.id === c.id)?.conditions ?? []} onRemove={k => set({ conditions: c.conditions.filter(x => x.id !== k) })} />
       <section className="rule-trusted" aria-label="Trusted attributes">
         <ul>
@@ -66,7 +74,7 @@ export function ToolPanel({ published, id, start, agentName, doc, onChange, onCl
           </li>
         </ul>
       </section></Field>
-    <AddRule key={c.id + start + (ruleOn ?? '')} serverId={c.serverId} tool={c.tool} start={start} field={ruleOn} onRule={k => { set({ conditions: [...c.conditions, k] }); setRuleOn(undefined); }} />
+    <AddRule key={c.id + start + (ruleOn ?? '')} serverId={c.serverId} tool={c.tool} start={start} field={ruleOn} onDraft={setDraft} onRule={k => { set({ conditions: [...c.conditions, k] }); setRuleOn(undefined); }} />
     <footer><button type="button" className="cp-admin-button cp-admin-button--danger-soft cp-admin-button--small" onClick={() => setRemoving(true)}><Trash2 size={14} aria-hidden="true" />Remove access</button>
       {removing ? <ConfirmDialog title="Remove access" confirmLabel="Remove access" onClose={() => setRemoving(false)} onConfirm={() => { setRemoving(false); onChange(removal.doc); onClose(); }}><p><strong>{agentName}</strong> can no longer call <strong>{c.tool}</strong>, and its rules on this tool are removed. The tool stays on {server} for other agents. The change goes into the proposal.</p></ConfirmDialog> : null}</footer>
   </aside>;

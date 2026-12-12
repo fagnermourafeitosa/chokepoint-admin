@@ -219,7 +219,7 @@ function Editor({ scope, agentId, agentName, reportOnly, mode, version, onView, 
       {from ? <button type="button" className="rule-switch panel-back" onClick={() => { setSelected(from); setFrom(undefined); }}><ArrowLeft size={14} aria-hidden="true" />Back to {panelHead(from, doc, catalog, agentName).title}</button> : null}
       <fieldset ref={panel} key={JSON.stringify(selected) + version} className="relation-side-panel" disabled={readOnly || removedOpen || state.busy}>
         {selected.type === 'capability'
-          ? <ToolPanel published={state.effective} id={selected.id} start={!!selected.addCondition} agentName={agentName} doc={panelDoc} onChange={state.edit} onClose={close} onContextSources={() => toContextSources(selected.id)} />
+          ? <ToolPanel scope={scope} agentId={agentId} published={state.effective} id={selected.id} start={!!selected.addCondition} agentName={agentName} doc={panelDoc} onChange={state.edit} onClose={close} onContextSources={() => toContextSources(selected.id)} />
           : selected.type === 'agent'
           ? <AgentPanel agentName={agentName} reportOnly={reportOnly} doc={doc} onSelect={s => select(s, selected)} onView={v => { close(); onView(v); }} />
           : selected.type === 'add' && selected.what === 'delegator'

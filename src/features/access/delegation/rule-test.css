@@ -1,0 +1,37 @@
+/* Admin 071: Test rules in the tool panel (Backend 120). Layout approved in the prototype 2026-12-12. */
+.rule-test { display: grid; gap: var(--cp-admin-space-3); padding: var(--cp-admin-space-4); border: var(--cp-admin-border-width) solid var(--cp-admin-color-text); border-radius: var(--cp-admin-radius-panel); background: var(--cp-admin-color-surface-muted, var(--cp-admin-color-surface)); }
+.rule-test .relation-label { display: inline-flex; align-items: center; gap: 6px; }
+.rule-test-intro { margin: 0; }
+.rule-test-group { display: grid; gap: var(--cp-admin-space-2); margin: 0; padding: var(--cp-admin-space-3); border: 1px solid var(--cp-admin-color-border); border-radius: var(--cp-admin-radius-sm); }
+.rule-test-group legend { padding: 0 4px; font-size: var(--cp-admin-type-label); font-weight: 600; }
+.rule-test-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--cp-admin-space-2); }
+.rule-test-field small { font-size: var(--cp-admin-type-label); }
+.rule-test-check { display: flex; gap: 8px; align-items: flex-start; }
+.rule-test-check span { display: grid; gap: 2px; }
+.rule-test-run { display: flex; gap: var(--cp-admin-space-2); align-items: center; }
+.rule-test-failure { display: flex; gap: var(--cp-admin-space-2); align-items: flex-start; }
+.rule-test-failure p { margin: 0; }
+.rule-test-result { display: grid; gap: var(--cp-admin-space-3); }
+.rule-test-result--outdated .rule-test-rules { opacity: 0.55; }
+.rule-test-outdated { display: flex; gap: 6px; align-items: center; margin: 0; }
+.rule-test-outcome { display: grid; gap: 4px; padding: var(--cp-admin-space-2) var(--cp-admin-space-3); border: 1px solid var(--cp-admin-color-border); border-radius: var(--cp-admin-radius-sm); }
+.rule-test-outcome strong { display: inline-flex; gap: 6px; align-items: center; }
+.rule-test-outcome ul { margin: 0; padding-left: 18px; overflow-wrap: anywhere; }
+.rule-test-rules { display: grid; gap: var(--cp-admin-space-2); margin: 0; padding: 0; list-style: none; }
+.rule-test-rules li { display: grid; grid-template-columns: 16px 1fr; gap: 8px; align-items: start; }
+.rule-test-rules li > div { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.rule-test-rules li small { color: var(--cp-admin-color-text-muted); font-size: var(--cp-admin-type-label); }
+/* The path dots of the decision inspector (inspector.css, .trace-path-dot): white check or cross on the
+   allow or deny color, a dashed empty dot when not evaluated. */
+.rule-test-dot { display: grid; place-items: center; width: 16px; height: 16px; margin-top: 2px; border: var(--cp-admin-border-width) solid var(--cp-admin-color-text); border-radius: 50%; background: var(--cp-admin-color-surface); color: var(--cp-admin-color-text-inverse); }
+.rule-test-rules li[data-state='passed'] .rule-test-dot { border: 2px solid var(--cp-admin-color-text-inverse); background: var(--cp-admin-color-allow); }
+.rule-test-rules li[data-state='failed'] .rule-test-dot, .rule-test-rules li[data-state='error'] .rule-test-dot { border: 2px solid var(--cp-admin-color-text-inverse); background: var(--cp-admin-color-deny); }
+.rule-test-rules li[data-state='not_evaluated'] .rule-test-dot { border-style: dashed; }
+.rule-test-clause, .rule-test-read { margin: 0; font-size: var(--cp-admin-type-label); }
+.rule-test-verdict { display: flex; gap: 8px; align-items: center; margin: 0; }
+.rule-test-rules li > div > strong { display: inline-flex; gap: 6px; align-items: center; }
+.rule-test--collapsed { display: flex; padding: var(--cp-admin-space-3); }
+.rule-test--collapsed .cp-admin-button { display: inline-flex; gap: 6px; align-items: center; }
+.rule-test-header { display: flex; justify-content: space-between; align-items: center; }
+.rule-test-collapse { display: inline-grid; place-items: center; padding: 2px; border: 0; background: none; color: var(--cp-admin-color-text-muted); cursor: pointer; }
+.rule-test-field-error { color: var(--cp-admin-color-danger); font-size: var(--cp-admin-type-label); }
