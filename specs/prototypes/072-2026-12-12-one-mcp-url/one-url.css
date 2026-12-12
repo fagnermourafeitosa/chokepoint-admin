@@ -1,0 +1,16 @@
+/* Admin 072 prototype (Backend 119). */
+.one-url-page { display: grid; align-content: start; gap: var(--cp-admin-space-4); max-width: 880px; padding-block: var(--cp-admin-space-5); }
+.one-url-page .identity-card { align-content: start; }
+.one-url-dialog { position: static; margin: 0; max-width: 640px; }
+.one-url-chip-line { margin: 0; }
+.one-url-states { display: flex; flex-wrap: wrap; gap: var(--cp-admin-space-2); align-items: center; }
+.one-url-tool-list { display: flex; flex-wrap: wrap; gap: var(--cp-admin-space-2); margin: 0; padding: 0; list-style: none; }
+.one-url-tool-list code { padding: 2px 8px; border: 1px solid var(--cp-admin-color-border); border-radius: var(--cp-admin-radius-sm); background: var(--cp-admin-color-canvas); font: 12px var(--cp-admin-font-mono); }
+.one-url-key { display: grid; gap: 4px; }
+.one-url-key small { font-size: var(--cp-admin-type-label); }
+.one-url-key-locked { display: inline-flex; align-items: center; gap: 6px; color: var(--cp-admin-color-text-muted); }
+.one-url-error { color: var(--cp-admin-color-danger, #a3332a); font-size: var(--cp-admin-type-label); }
+.one-url-page--wide { max-width: none; }
+.one-url-hidden { display: none !important; }
+.one-url-new { outline: 2px dashed #c58a1a; outline-offset: 3px; }
+.one-url-tools { display: grid; gap: var(--cp-admin-space-2); }
