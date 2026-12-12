@@ -143,7 +143,7 @@ Answered (user approval 2026-12-12): 1, a section of the tool panel under the ru
 
 Answered (user approval 2026-12-12): 1, prototype `/prototype/rule-test`, layout approved.
 
-The open questions of Backend 120 (scope, attribute values, earlier totals, comparison with what is in effect, saved samples, replay) change this screen too: with comparison, the result is one list, the proposal, under its result (**Allowed**, **Denied** or **Could not evaluate**). When the rules in effect decide the same sample differently, a chip next to the result names theirs (**Was allowed**, **Was denied**), and a rule the proposal adds is marked **New**. Nothing else of the rules in effect is shown: two columns repeated the same rules (decided 2026-12-12, at implementation).
+The open questions of Backend 120 (scope, attribute values, earlier totals, comparison with what is in effect, saved samples, replay) change this screen too: with comparison, the result is one list, the proposal, with no result heading: the state of each rule already gives it. When the rules in effect decide the same sample differently, a chip above the list names their result (**Was allowed**, **Was denied**), and a rule the proposal adds is marked **New**. Nothing else of the rules in effect is shown: two columns repeated the same rules (decided 2026-12-12, at implementation).
 
 ---
 
