@@ -170,7 +170,7 @@ Hooks live apart from JSX, one file per concern.
 | 069 | [First Access on the Demo](specs/069-2026-12-09-first-access-on-the-demo.md) | Implemented |
 | 070 | [Workspace Permissions in the Admin](specs/070-2026-12-09-workspace-permissions.md) | Implemented |
 | 071 | [Test the Rules of a Tool Against a Sample Call](specs/071-2026-12-12-test-rules-against-a-sample-call.md) | Not Implemented |
-| 072 | [One MCP URL for All the Servers](specs/072-2026-12-12-one-mcp-url.md) | Not Implemented |
+| 072 | [One MCP URL for All the Servers](specs/072-2026-12-12-one-mcp-url.md) | In Progress |
 | bug-001 | [Grants of Removed Tools Are Hidden and Can Not Be Removed](specs/bug-001-2026-11-28-grants-of-removed-tools.md) | Implemented |
 | bug-002 | [The Selected Environment Is Lost on a Page Load](specs/bug-002-2026-11-28-environment-lost-on-page-load.md) | Implemented |
 | bug-003 | [Investigate Has No Text for a Tool Outside the Instance Tools](specs/bug-003-2026-11-28-investigate-text-of-outside-instance-tools.md) | Implemented |
