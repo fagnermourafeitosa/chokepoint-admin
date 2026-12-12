@@ -1,0 +1,6 @@
+/* Admin 072: the Server key and Workspace slug fields. */
+.key-field { display: grid; gap: var(--cp-admin-space-2); }
+.key-field small { font-size: var(--cp-admin-type-label); }
+.key-field-error { color: var(--cp-admin-color-danger); }
+.key-locked { display: inline-flex; align-items: center; gap: 6px; color: var(--cp-admin-color-text-muted); }
+.key-field-label { font-size: var(--cp-admin-type-small); font-weight: var(--cp-admin-weight-semibold); }

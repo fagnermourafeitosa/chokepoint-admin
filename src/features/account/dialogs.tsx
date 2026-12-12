@@ -5,33 +5,39 @@ import { HttpError } from '../../api/http-client';
 import type { Workspace } from '../auth/AuthContext';
 import { accountApi, type DeletionPreview } from './api';
 import { PreparingSteps, preparingDelay } from '../onboarding/PreparingSteps';
+import { KeyField, usePrefilledKey } from '../mcp/KeyField';
+import { keyFormatError, validKey } from '../mcp/server-key';
 
 const failure = (error: unknown, conflict: string) =>
   error instanceof HttpError && error.status === 409 ? conflict
     : error instanceof HttpError && error.status === 403 ? 'Only a superadmin of this workspace can do this.'
       : 'The request failed. Try again.';
 
-// Admin 051, item 8. The idempotency key stays while the name stays.
+// Admin 051, item 8. The idempotency key stays while the name and the slug stay.
+// Admin 072, decision 7: the workspace slug, pre-filled from the name. The slug is unique in the
+// platform, so only the create can tell that another workspace uses it.
 // Admin 052: the first workspace of the person shows the loading steps while it is created.
 export function CreateWorkspaceDialog({ first = false, onClose, onCreated }: { first?: boolean; onClose: () => void; onCreated: (workspace: Workspace) => void }) {
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const attempt = useRef({ name: '', key: crypto.randomUUID() });
+  const slug = usePrefilledKey(name);
+  const slugError = !slug.value && !slug.edited ? undefined : slug.value === 'demo' ? 'This slug is reserved.' : !validKey(slug.value) ? keyFormatError : undefined;
+  const attempt = useRef({ name: '', slug: '', key: crypto.randomUUID() });
   async function submit(event: FormEvent) {
     event.preventDefault();
     const normalized = name.trim();
-    if (busy || !normalized) return;
-    if (attempt.current.name !== normalized) attempt.current = { name: normalized, key: crypto.randomUUID() };
+    if (busy || !normalized || slugError || !slug.value) return;
+    if (attempt.current.name !== normalized || attempt.current.slug !== slug.value) attempt.current = { name: normalized, slug: slug.value, key: crypto.randomUUID() };
     setBusy(true);
     setError('');
     const shown = first ? preparingDelay() : Promise.resolve();
     try {
-      const workspace = await accountApi.createWorkspace(normalized, attempt.current.key);
+      const workspace = await accountApi.createWorkspace(normalized, slug.value, attempt.current.key);
       await shown;
       onCreated(workspace);
     } catch (e) {
-      setError(failure(e, 'This request was already used for another name. Change the name and try again.'));
+      setError(e instanceof HttpError && e.code === 'slug_in_use' ? 'Another workspace uses this slug.' : failure(e, 'This request was already used for another name. Change the name and try again.'));
     } finally {
       setBusy(false);
     }
@@ -42,11 +48,13 @@ export function CreateWorkspaceDialog({ first = false, onClose, onCreated }: { f
         {first && busy ? <div className="admin-dialog-body"><PreparingSteps /></div> : <div className="admin-dialog-body">
           <label className="cp-admin-field">Workspace name<input className="cp-admin-input" value={name} required maxLength={100} disabled={busy} onChange={event => setName(event.target.value)} /></label>
           <small className="cp-admin-muted">Up to 100 characters. The workspace starts with a Sandbox and a Production environment.</small>
+          <KeyField label="Workspace slug" name="slug" value={slug.value} error={slugError} disabled={busy} onChange={slug.set}
+            help={<>Developers connect to <code>{window.location.origin}/mcp/{slug.value || '<slug>'}/&lt;environment&gt;</code>. The slug cannot change after the workspace is created.</>} />
           {error ? <p role="alert" className="cp-admin-notice cp-admin-notice--danger">{error}</p> : null}
         </div>}
         <div className="admin-dialog-actions">
           <button type="button" className="cp-admin-button cp-admin-button--secondary" disabled={busy} onClick={onClose}>Cancel</button>
-          <button type="submit" className="cp-admin-button" disabled={busy}>{busy ? 'Creating…' : 'Create workspace'}</button>
+          <button type="submit" className="cp-admin-button" disabled={busy || Boolean(slugError)}>{busy ? 'Creating…' : 'Create workspace'}</button>
         </div>
       </form>
     </Dialog>

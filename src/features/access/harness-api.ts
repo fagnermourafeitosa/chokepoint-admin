@@ -1,5 +1,6 @@
 import { httpClient } from '../../api/http-client';
 import type { EnvironmentScope } from './environment-scope';
+import { DEMO_MCP_PATH, DEMO_SLUG } from '../demo/demo';
 
 // Harness login of an agent (Backend 045 Administration API 2, 3b and 5).
 export type AgentLabel = { id: string; name: string };
@@ -29,6 +30,11 @@ export const harnessApi = {
   revokeGrant: (s: EnvironmentScope, grantId: string) => httpClient<void>(`${environmentPath(s)}/grants/${encodeURIComponent(grantId)}`, { method: 'DELETE' }),
 };
 
-// The MCP URL of one server for developers: the ingress of the environment, the same origin as
-// the issuer (Backend 030 Resolved Decision 15), then the server ID of the ingress path.
-export const mcpServerUrl = (issuer: string, serverId: string) => `${issuer.replace(/\/as\/([^/]+)\/([^/]+)$/, '/api/v1/mcp/$1/$2')}/${serverId}`;
+// The MCP URL for developers (Backend 119 Implementation Decisions 1 and 2, Admin 072): one URL for
+// the environment, on the origin of the issuer, named with the workspace slug and the environment
+// name. The agent comes from the login. The demo workspace gets the fixed demo URL (Admin 072).
+export const mcpUrl = (issuer: string, slug: string, environment: string) =>
+  `${new URL(issuer).origin}${slug === DEMO_SLUG ? DEMO_MCP_PATH : `/mcp/${slug}/${environment}`}`;
+
+// The name of a tool at the MCP URL: the key of its server, then its name (Backend 119 Decision 3).
+export const prefixedTool = (key: string, tool: string) => `${key}_${tool}`;

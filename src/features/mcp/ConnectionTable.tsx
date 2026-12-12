@@ -46,7 +46,7 @@ export function ConnectionTable({ servers, pending, onReview, onEdit, onHistory,
   return <div className="cp-admin-table-scroll identity-table-region" role="region" aria-label="MCP servers table" tabIndex={0}><table className="cp-admin-table mcp-servers">
     <thead><tr><th>Connection</th><th>Managed tools</th><th><DocsLink href={trifectaDocs}>Lethal trifecta</DocsLink></th><th>Status</th><th className="mcp-actions-head">Actions</th></tr></thead>
     <tbody>{servers.map(item => <tr key={item.id}>
-      <td><span className="mcp-server-name"><Server size={24} aria-hidden="true" /><span><strong>{item.name}</strong><small>Custom MCP · {item.transport}</small></span></span></td>
+      <td><span className="mcp-server-name"><Server size={24} aria-hidden="true" /><span><strong>{item.name}</strong><small>Custom MCP · {item.transport} · key <code>{item.key}</code></small></span></span></td>
       <td>{item.tools.filter(t => t.selected && t.change !== 'removed').length} tools{needsReview(item) ? <span className="mcp-badge" data-tone="warning">Review required</span> : null}</td>
       <td><Trifecta server={item} /></td>
       <td><label className="cp-admin-choice mcp-status"><input className="cp-admin-switch" type="checkbox" role="switch" checked={item.enabled} disabled={pending} aria-label={`${item.name} enabled`} onChange={e => (e.target.checked ? onReview(item, true) : onDisable(item))} />{item.enabled ? 'Enabled' : 'Disabled'}</label></td>

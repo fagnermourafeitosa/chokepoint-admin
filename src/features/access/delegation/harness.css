@@ -28,3 +28,8 @@
 .harness-blocked-note { border-color: #e3a29a; background: #fbe4e2; color: #7a2018; }
 .harness-missing { margin-left: 4px; color: var(--cp-admin-color-danger, #a3332a); font-size: var(--cp-admin-type-label); }
 .harness-icon { vertical-align: -2px; }
+/* Admin 072, decision 2: the tool names that the harness lists. */
+.harness-tools { display: grid; gap: var(--cp-admin-space-2); }
+.harness-tool-list { display: flex; flex-wrap: wrap; gap: var(--cp-admin-space-2); margin: 0; padding: 0; list-style: none; }
+.harness-tool-list code { padding: 2px 8px; border: 1px solid var(--cp-admin-color-border); border-radius: var(--cp-admin-radius-sm); background: var(--cp-admin-color-canvas); font: 12px var(--cp-admin-font-mono); }
+.harness-tools .trace-pager { padding: 0; }

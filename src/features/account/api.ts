@@ -13,7 +13,8 @@ export const accountApi = {
   rename: (displayName: string) => httpClient<Account>('/v1/account', { method: 'PATCH', json: { display_name: displayName } }),
   preview: (signal: AbortSignal) => httpClient<DeletionPreview>('/v1/account/deletion-preview', { signal }),
   remove: (confirmEmail: string) => httpClient<void>('/v1/account', { method: 'DELETE', json: { confirm_email: confirmEmail } }),
-  createWorkspace: (name: string, key: string) => httpClient<Workspace>('/v1/workspaces', { method: 'POST', json: { name }, headers: { 'Idempotency-Key': key } }),
+  // slug: the workspace slug of the MCP URL, set only at creation (Backend 119 Decision 18, Admin 072).
+  createWorkspace: (name: string, slug: string, key: string) => httpClient<Workspace>('/v1/workspaces', { method: 'POST', json: { name, slug }, headers: { 'Idempotency-Key': key } }),
   renameWorkspace: (tenantId: string, name: string) => httpClient<Workspace>(`/v1/workspaces/${encodeURIComponent(tenantId)}`, { method: 'PATCH', json: { name } }),
   deleteWorkspace: (tenantId: string, confirmName: string) => httpClient<void>(`/v1/workspaces/${encodeURIComponent(tenantId)}`, { method: 'DELETE', json: { confirm_name: confirmName } }),
 };
