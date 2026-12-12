@@ -132,7 +132,7 @@ Answered (user approval 2026-12-12): 1, **Test rules**.
 
 ➡️ Recommendation: 1, with a link from the review panel to the tool panel of a changed rule.
 
-Answered (user approval 2026-12-12): 1, a section of the tool panel under the rules.
+Answered (user approval 2026-12-12): 1, a section of the tool panel under the rules. Changed at implementation (2026-12-12): the section sits above the rules, in its own bordered block, so it is seen without scrolling past every rule.
 
 **Q3. Layout prototype.** The Admin flow asks, after the grilling, whether a screen changes and makes a prototype only on a yes (AGENTS.md, Visual Specification).
 
