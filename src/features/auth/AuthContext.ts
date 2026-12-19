@@ -24,7 +24,8 @@ export type AuthState = {
   chooseEnvironment: (id: string) => void;
   contextLoading: boolean;
   contextFailed: boolean;
-  logout: () => Promise<void>;
+  // returnTo 'invite': the sign-out comes back to /invite (Admin 074; Backend 129 decision 10).
+  logout: (options?: { returnTo?: 'invite' }) => Promise<void>;
   logoutFailed: boolean;
   signingOut: boolean;
   refreshWorkspaces: () => Promise<void>;

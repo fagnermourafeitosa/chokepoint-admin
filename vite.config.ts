@@ -15,7 +15,9 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 // them; Backend 127, Solution item 8). A value that is set and is not an https origin with no path,
 // or not a UUID, fails the build, so a wrong value never ships a broken tag. The tag sends page
 // views only: Do Not Track is respected, and the query string (the sign-in code and state, the
-// environment) and the fragment never leave the page (Backend 127, decision 8).
+// environment) and the fragment never leave the page (Backend 127, decision 8). The path of an
+// invitation carries its token: public/umami-before-send.js, loaded first and named in
+// data-before-send, sends /invite/[token] instead (Admin 074; Backend 129, acceptance criterion 3).
 function umamiTracker(env: Record<string, string>): Plugin | undefined {
   const url = env.VITE_UMAMI_URL ?? '';
   const websiteId = env.VITE_UMAMI_WEBSITE_ID ?? '';
@@ -28,6 +30,10 @@ function umamiTracker(env: Record<string, string>): Plugin | undefined {
     transformIndexHtml: () => [{
       tag: 'script',
       injectTo: 'head',
+      attrs: { defer: true, src: '/umami-before-send.js' },
+    }, {
+      tag: 'script',
+      injectTo: 'head',
       attrs: {
         defer: true,
         src: `${url}/script.js`,
@@ -35,6 +41,7 @@ function umamiTracker(env: Record<string, string>): Plugin | undefined {
         'data-do-not-track': 'true',
         'data-exclude-search': 'true',
         'data-exclude-hash': 'true',
+        'data-before-send': 'umamiBeforeSend',
       },
     }],
   };

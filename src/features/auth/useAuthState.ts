@@ -24,6 +24,15 @@ function storeEnvironment(userId: string | undefined, tenantId: string | undefin
   try { window.localStorage.setItem(storedKey(userId, tenantId), name); } catch { /* the address still carries it */ }
 }
 
+type CachedQuery = { queryKey: readonly unknown[]; meta?: Record<string, unknown> };
+// Admin 074: a query marked public (the invitation of an /invite link) holds no data of the person,
+// so a sign-out or another person's session keeps it.
+const isPublic = (q: CachedQuery) => q.meta?.public === true;
+// Every query of the person: all but the session itself and the public ones.
+const privateQuery = (q: CachedQuery) => !isPublic(q) && (q.queryKey[0] !== "auth" || q.queryKey[1] !== "session");
+// The data of the chosen workspace: all but the auth queries and the public ones.
+const workspaceQuery = (q: CachedQuery) => !isPublic(q) && q.queryKey[0] !== "auth";
+
 export function useAuthState(): AuthState {
   const client = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -42,8 +51,6 @@ export function useAuthState(): AuthState {
           "session",
         ]);
         if (previous && previous.user.id !== next.user.id) {
-          const privateQuery = (q: { queryKey: readonly unknown[] }) =>
-            q.queryKey[0] !== "auth" || q.queryKey[1] !== "session";
           await client.cancelQueries({ predicate: privateQuery });
           client.removeQueries({ predicate: privateQuery });
           setWorkspaceId(undefined);
@@ -95,8 +102,6 @@ export function useAuthState(): AuthState {
     const clear = () => {
       // Keep the observed session query so its null result unmounts private routes.
       // Removing it first leaves mounted observers attached to an obsolete query.
-      const privateQuery = (q: { queryKey: readonly unknown[] }) =>
-        q.queryKey[0] !== "auth" || q.queryKey[1] !== "session";
       void client.cancelQueries({ predicate: privateQuery });
       setCSRFToken(undefined);
       setWorkspaceId(undefined);
@@ -108,8 +113,6 @@ export function useAuthState(): AuthState {
   }, [client]);
   useEffect(() => {
     if (session.data === null) {
-      const privateQuery = (q: { queryKey: readonly unknown[] }) =>
-        q.queryKey[0] !== "auth" || q.queryKey[1] !== "session";
       void client.cancelQueries({ predicate: privateQuery });
       client.removeQueries({ predicate: privateQuery });
       setWorkspaceId(undefined);
@@ -117,8 +120,8 @@ export function useAuthState(): AuthState {
     }
   }, [session.data, client]);
   const clearPrivate = () => {
-    void client.cancelQueries({ predicate: (q) => q.queryKey[0] !== "auth" });
-    client.removeQueries({ predicate: (q) => q.queryKey[0] !== "auth" });
+    void client.cancelQueries({ predicate: workspaceQuery });
+    client.removeQueries({ predicate: workspaceQuery });
   };
   function chooseWorkspace(value: Workspace) {
     if (value.tenant_id === workspace?.tenant_id) return;
@@ -155,17 +158,19 @@ export function useAuthState(): AuthState {
       setSearchParams((params) => { params.set(environmentParam, name); return params; }, { replace: true });
     }
   }
-  async function logout() {
+  async function logout(options?: { returnTo?: 'invite' }) {
     setSigningOut(true);
     setLogoutFailed(false);
     clearPrivate();
-    const privateQuery = (q: { queryKey: readonly unknown[] }) =>
-      q.queryKey[0] !== "auth" || q.queryKey[1] !== "session";
     await client.cancelQueries({ predicate: privateQuery });
     client.removeQueries({ predicate: privateQuery });
     let logoutUrl: string;
     try {
-      ({ logout_url: logoutUrl } = await httpClient<{ logout_url: string }>("/v1/auth/logout", { method: "POST" }));
+      ({ logout_url: logoutUrl } = await httpClient<{ logout_url: string }>("/v1/auth/logout", {
+        method: "POST",
+        // Admin 074: Sign out and continue returns to /invite instead of the site (Backend 129 decision 10).
+        ...(options?.returnTo ? { json: { return_to: options.returnTo } } : {}),
+      }));
     } catch {
       setLogoutFailed(true);
       setSigningOut(false);

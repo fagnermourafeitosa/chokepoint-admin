@@ -14,6 +14,8 @@ import { navigation } from './navigation';
 import { SignalLinkPage } from '../features/attention/SignalLinkPage';
 import { DemoAccountGate } from '../features/demo/DemoAccountGate';
 import { RequireView } from '../features/auth/RequireView';
+import { UsersPage } from '../features/users/UsersPage';
+import { InviteContinuePage, InvitePage } from '../features/users/InvitePage';
 
 // Layout prototypes exist only in the development server: a production build has no
 // /prototype route and no prototype code (the dead branch and its chunk are removed).
@@ -29,6 +31,9 @@ const router = createBrowserRouter(createRoutesFromElements(
     {/* Admin 067: old links of the workspace page open the Admin root. The first-workspace onboarding stays (Admin 005). */}
     <Route path="/workspaces" element={<Navigate to="/" replace />} />
     <Route path="/onboarding/workspace" element={<WorkspaceOnboarding />} />
+    {/* Admin 074: the link of an invitation works with or without a session. */}
+    <Route path="/invite" element={<InviteContinuePage />} />
+    <Route path="/invite/:token" element={<InvitePage />} />
     {/* Admin 059: the link of a Slack message. It needs a session, not a chosen workspace:
         it opens the workspace and the environment of the signal itself. */}
     <Route element={<RequireAccount />}><Route path="/inbox/:signalId" element={<SignalLinkPage />} /></Route>
@@ -37,6 +42,7 @@ const router = createBrowserRouter(createRoutesFromElements(
       <Route index element={<Navigate to="/account/workspaces" replace />} />
       <Route path="workspaces" element={<WorkspacesPage />} />
       <Route path="workspaces/:tenantId" element={<WorkspaceDetailPage />} />
+      <Route path="users" element={<UsersPage />} />
       <Route path="events-export" element={<EventsExportPage />} />
       <Route path="events-export/new" element={<EventsExportFormPage />} />
       <Route path="events-export/:id" element={<EventsExportFormPage />} />

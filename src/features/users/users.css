@@ -1,0 +1,26 @@
+/* Admin 074: the Users tab of the account area and the accept page of an invitation. */
+.users-avatar { display: inline-grid; place-items: center; flex-shrink: 0; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--cp-admin-color-surface-muted); border: 1px solid var(--cp-admin-color-border); font-size: var(--cp-admin-type-label); font-weight: var(--cp-admin-weight-semibold); }
+.users-table strong { display: inline-flex; align-items: center; gap: var(--cp-admin-space-2); }
+.users-you { font-weight: var(--cp-admin-weight-semibold); }
+.account-name small.users-email-only { font-family: inherit; font-size: inherit; color: var(--cp-admin-color-text); font-weight: var(--cp-admin-weight-semibold); }
+.users-since { display: grid; gap: var(--cp-admin-space-1); white-space: nowrap; }
+.users-invite-button { align-self: end; }
+.users-invite-body { display: grid; gap: var(--cp-admin-space-3); min-width: min(32rem, 80vw); }
+.users-emails { resize: vertical; font-family: inherit; }
+.users-refused { margin: var(--cp-admin-space-2) 0 0; padding-inline-start: var(--cp-admin-space-4); }
+/* The role options open over the dialog edge instead of scrolling the dialog. */
+.cp-admin-dialog:has(.users-invite-body) { overflow: visible; }
+
+/* The accept page: the auth page of the Admin. */
+.invite-workspace { display: flex; align-items: center; gap: var(--cp-admin-space-2); margin-block: var(--cp-admin-space-8) var(--cp-admin-space-3); color: var(--cp-admin-color-text-muted); }
+.invite-form { display: grid; gap: var(--cp-admin-space-3); }
+.invite-form .auth-primary { margin-top: var(--cp-admin-space-3); }
+.invite-form input[readonly] { background: var(--cp-admin-color-surface-muted); color: var(--cp-admin-color-text-muted); }
+.invite-form small + label { margin-top: var(--cp-admin-space-2); }
+.invite-next { text-align: center; }
+.invite-email { font-family: var(--cp-admin-font-mono); font-weight: var(--cp-admin-weight-semibold); color: var(--cp-admin-color-text); }
+.invite-joined { margin-top: var(--cp-admin-space-8); color: var(--cp-admin-color-success); }
+.invite-secondary { margin-top: var(--cp-admin-space-3); justify-content: center; }
+.auth-region .cp-admin-notice { margin-top: var(--cp-admin-space-4); }
+/* A refusal scrolls its notice into view (criterion 8): it stops below the sticky top bar. */
+.admin-page > .cp-admin-notice { scroll-margin-top: calc(5rem + var(--cp-admin-space-3)); }
