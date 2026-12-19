@@ -1,0 +1,26 @@
+/* Admin 074 prototype: the Users tab. Design-system tokens only. */
+.users-avatar { display: inline-grid; place-items: center; flex-shrink: 0; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--cp-admin-color-surface-muted); border: 1px solid var(--cp-admin-color-border); font-size: var(--cp-admin-type-label); font-weight: var(--cp-admin-weight-semibold); }
+.users-table strong { display: inline-flex; align-items: center; gap: var(--cp-admin-space-2); }
+.users-you { font-weight: var(--cp-admin-weight-semibold); }
+.account-name small.users-email-only { font-family: inherit; font-size: inherit; color: var(--cp-admin-color-text); font-weight: var(--cp-admin-weight-semibold); }
+.users-since { display: grid; gap: var(--cp-admin-space-1); white-space: nowrap; }
+.users-invite-button { align-self: end; }
+.users-chips { display: flex; justify-content: flex-end; margin-block-end: var(--cp-admin-space-3); }
+.users-invite-body { display: grid; gap: var(--cp-admin-space-3); min-width: min(32rem, 80vw); }
+.users-emails { resize: vertical; font-family: inherit; }
+/* The role options open over the dialog edge instead of scrolling the dialog. */
+.cp-admin-dialog:has(.users-invite-body) { overflow: visible; }
+/* The accept page of an invitation: the auth page of the Admin, over the prototype layout. */
+.invite-overlay { position: fixed; inset: 0; z-index: 50; overflow-y: auto; background: var(--cp-admin-color-canvas); }
+.invite-workspace { display: flex; align-items: center; gap: var(--cp-admin-space-2); margin-block: var(--cp-admin-space-8) var(--cp-admin-space-3); color: var(--cp-admin-color-text-muted); }
+.invite-form { display: grid; gap: var(--cp-admin-space-3); }
+.invite-form .auth-primary { margin-top: var(--cp-admin-space-3); }
+.invite-next { text-align: center; }
+.invite-email { font-family: var(--cp-admin-font-mono); font-weight: var(--cp-admin-weight-semibold); color: var(--cp-admin-color-text); }
+.invite-joined { margin-top: var(--cp-admin-space-8); color: var(--cp-admin-color-success); }
+.invite-chip { display: flex; justify-content: flex-end; margin-top: var(--cp-admin-space-4); }
+.invite-states { position: fixed; left: 50%; bottom: var(--cp-admin-space-6); transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: var(--cp-admin-space-2); padding: var(--cp-admin-space-3); border: 1px solid var(--cp-admin-color-border); border-radius: var(--cp-admin-radius-panel); background: var(--cp-admin-color-surface); }
+.invite-form input[readonly] { background: var(--cp-admin-color-surface-muted); color: var(--cp-admin-color-text-muted); }
+.invite-form small + label { margin-top: var(--cp-admin-space-2); }
+.invite-secondary { margin-top: var(--cp-admin-space-3); justify-content: center; }
+.auth-region .cp-admin-notice { margin-top: var(--cp-admin-space-4); }
