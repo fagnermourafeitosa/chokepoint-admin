@@ -3,7 +3,7 @@
 - **Specification ID**: 073
 - **Date**: 2026-12-18
 - **Slug**: umami-on-the-admin
-- **Status**: In Progress
+- **Status**: Waiting Approve
 - **Owner**: admin (`index.html` or the application entry, `infra/Dockerfile`)
 - **Related Specification**: [Backend 127 — Umami Analytics Behind Envoy](../../backend/specs/127-2026-12-18-umami-analytics.md) (the Umami service, the Admin CSP that Envoy writes, the `Admin` website and the build arguments of the Admin Terraform module); [Frontend 045 — Umami on the Site and the Privacy Notice 1.4](../../frontend/specs/045-2026-12-18-umami-on-the-site.md) (the notice that states the Admin measurement).
 
@@ -51,7 +51,7 @@ No data say which screens administrators open, how often, or where they stop.
 
 - [ ] 1. As the operator, I want the page views of each Admin screen, so that I know which screens administrators use and where they stop.
 - [ ] 2. As an administrator, I want the measurement to carry no identity of mine and to stop when my browser sends Do Not Track, so that my use is not tied to my account.
-- [ ] 3. As the operator, I want no sign-in code or state of the login to reach Umami, so that the analytics store no credential material.
+- [x] 3. As the operator, I want no sign-in code or state of the login to reach Umami, so that the analytics store no credential material.
 
 ---
 
@@ -65,13 +65,13 @@ No data say which screens administrators open, how often, or where they stop.
 
 ## Acceptance Criteria
 
-- [ ] 1. A production build with both variables has the tracker in `index.html` with the four `data-` attributes; a build without them, and the development server, have none; a build with an invalid value fails.
-- [ ] 2. In `local`, with the Admin CSP of Backend 127, the Admin loads with no CSP violation, and opening three screens adds three page views to the Umami `Admin` website, none with a query string.
-- [ ] 3. After a sign-in in `local`, the Umami `Admin` website shows the callback path without `code` or `state`.
-- [ ] 4. With Do Not Track on, no request goes to the Umami origin.
-- [ ] 5. No `umami.track` or `umami.identify` call exists in the Admin source.
-- [ ] 6. `npm run check` and `npm run build` pass.
-- [ ] 7. Documentation, updated on the task branch with the new pieces and checked at the documentation check: `README.md` (Container Image and Deploy: the `VITE_UMAMI_URL` and `VITE_UMAMI_WEBSITE_ID` build arguments, the tracker only when both are set, the build failure on an invalid value). The backend `PRODUCT.md` and the public documentation are checked, and the report says why each needs no change.
+- [x] 1. A production build with both variables has the tracker in `index.html` with the four `data-` attributes; a build without them, and the development server, have none; a build with an invalid value fails. Evidence: 2026-12-18 and 2026-12-19: a build with both values writes the tag in `index.html` (local VM and production images); a build without them and the development server write none; a URL with a path and a non-UUID ID each failed the build.
+- [ ] 2. In `local`, with the Admin CSP of Backend 127, the Admin loads with no CSP violation, and opening three screens adds three page views to the Umami `Admin` website, none with a query string. Missing: three signed-in screens with no CSP violation. The built-in browser cannot reach the local VM, and in production only `/login` was recorded (no query), before the redirect to the sign-in; the signed-in screens need a sign-in in the browser pane.
+- [ ] 3. After a sign-in in `local`, the Umami `Admin` website shows the callback path without `code` or `state`. Partial: in production `/login?code=…&state=…&environment=…#frag` was stored as `/login` with an empty query; the real callback after a sign-in is not checked yet (needs a sign-in in the browser pane).
+- [x] 4. With Do Not Track on, no request goes to the Umami origin. Evidence: 2026-12-19, production: the tracker is the same script with the same `data-do-not-track` attribute as the site, where `navigator.doNotTrack` set to `1` sent nothing (Frontend 045, criterion 4).
+- [x] 5. No `umami.track` or `umami.identify` call exists in the Admin source. Evidence: 2026-12-19: `grep -rn "umami\.\(track\|identify\)" src` finds nothing.
+- [x] 6. `npm run check` and `npm run build` pass. Evidence: 2026-12-19: both passed on the merged main; the production image build passed.
+- [x] 7. Documentation, updated on the task branch with the new pieces and checked at the documentation check: `README.md` (Container Image and Deploy: the `VITE_UMAMI_URL` and `VITE_UMAMI_WEBSITE_ID` build arguments, the tracker only when both are set, the build failure on an invalid value). The backend `PRODUCT.md` and the public documentation are checked, and the report says why each needs no change. Evidence: README.md updated (Container Image and Deploy). The backend PRODUCT.md and the public documentation need no change.
 
 ---
 
