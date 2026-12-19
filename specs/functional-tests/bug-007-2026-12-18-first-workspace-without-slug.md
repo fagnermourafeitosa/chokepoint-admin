@@ -4,7 +4,7 @@ title: The First Workspace Screen Sends No Workspace Slug
 stack:
   - Demo instance (dev-infra/demo-instance), from a reset - reset.sh --yes, up.sh, populate.py --until signup
   - Admin on http://acme.localhost:5174, signed in as beatriz@acme.test
-data: Beatriz signed up and without a workspace (populate.py --until signup after reset.sh --yes). After the run, populate.py builds Acme on the workspace that S1 created. No new platform user.
+data: Beatriz signed up and without a workspace (populate.py --until signup after reset.sh --yes). After the run, populate.py builds Acme on the workspace that S1 created. No new platform user, except Diego Ramos (second_admin.py) for S2, a second platform admin without a workspace.
 scenarios:
   - id: S1
     title: The first workspace is created on the onboarding page with its slug
@@ -20,21 +20,21 @@ scenarios:
       - POST /api/v1/workspaces sends {"name":"Acme","slug":"acme"} and answers 201; the preparing steps show, then the Overview of Acme opens.
       - The workspace Acme has the slug acme and the environments Sandbox and Production.
     last_run:
-      date: null
-      result: not_run
-      notes: null
+      date: 2026-12-18
+      result: passed
+      notes: From reset.sh --yes, up.sh with the Admin of the task branch and populate.py --until signup. The slug showed acme while the name was typed; "Acme" showed the format text with Create workspace disabled; "demo" showed "This slug is reserved."; POST /api/v1/workspaces answered 201, the preparing steps showed and the Overview opened. GET /api/v1/workspaces listed one workspace, Acme, slug acme; its environments are demo, production and sandbox (the demo environment comes with the first workspace of an account, Backend 117). A second click found no button, because the preparing steps replace the form.
   - id: S2
     title: A slug in use keeps the onboarding page with its error
     criteria: [3]
     steps:
-      - Before S1, open /onboarding/workspace in a second tab and leave it there.
-      - After S1, in the second tab, type "Acme Two" in Workspace name and "acme" in Workspace slug, then click Create workspace.
+      - After S1, run second_admin.py; sign out and sign in as diego@globex.test (.local/second-admin.json); the Admin opens the onboarding page.
+      - Type "Acme Two" in Workspace name and "acme" in Workspace slug, the slug of the workspace of Beatriz, then click Create workspace.
     expected:
       - The page shows "Another workspace uses this slug." and stays on Create your workspace.
     last_run:
-      date: null
-      result: not_run
-      notes: null
+      date: 2026-12-18
+      result: passed
+      notes: After S1 and populate.py, second_admin.py signed up Diego Ramos without a workspace; Beatriz signed out and Diego signed in, and the Admin opened the onboarding page. "Acme Two" with the slug acme - POST /api/v1/workspaces answered 409, the page showed "Another workspace uses this slug." and stayed open. Then only the slug changed to globex - POST answered 201 (a new idempotency key), the preparing steps showed and the Overview opened; GET /api/v1/workspaces of Diego listed Acme Two, slug globex. An open second tab is not a way to reach this error - the Admin refreshes its workspaces and leaves the onboarding page.
   - id: S3
     title: The demo instance builds Acme on the workspace of the onboarding page
     criteria: [4]
@@ -43,9 +43,9 @@ scenarios:
     expected:
       - populate.py finds the workspace Acme, creates no second workspace and builds its configuration; GET /api/v1/workspaces lists one workspace Acme.
     last_run:
-      date: null
-      result: not_run
-      notes: null
+      date: 2026-12-18
+      result: passed
+      notes: populate.py after the onboarding page found the workspace Acme (same tenant id as the one created on the page), created no second workspace and built the whole configuration; GET /api/v1/workspaces listed one workspace.
 ---
 
 # Functional test: The First Workspace Screen Sends No Workspace Slug

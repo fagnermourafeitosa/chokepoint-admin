@@ -6,7 +6,7 @@ import type { Workspace } from '../auth/AuthContext';
 import { accountApi, type DeletionPreview } from './api';
 import { PreparingSteps, preparingDelay } from '../onboarding/PreparingSteps';
 import { KeyField, usePrefilledKey } from '../mcp/KeyField';
-import { keyFormatError, validKey } from '../mcp/server-key';
+import { workspaceSlugError } from '../auth/workspace-slug';
 
 const failure = (error: unknown, conflict: string) =>
   error instanceof HttpError && error.status === 409 ? conflict
@@ -22,7 +22,7 @@ export function CreateWorkspaceDialog({ first = false, onClose, onCreated }: { f
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const slug = usePrefilledKey(name);
-  const slugError = !slug.value && !slug.edited ? undefined : slug.value === 'demo' ? 'This slug is reserved.' : !validKey(slug.value) ? keyFormatError : undefined;
+  const slugError = workspaceSlugError(slug.value, slug.edited);
   const attempt = useRef({ name: '', slug: '', key: crypto.randomUUID() });
   async function submit(event: FormEvent) {
     event.preventDefault();

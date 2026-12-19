@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { PreparingSteps } from "../onboarding/PreparingSteps";
 import { useLoginAction } from "./useLoginAction";
 import { useWorkspaceOnboarding } from "./useWorkspaceOnboarding";
+import { KeyField } from "../mcp/KeyField";
 import { Navigate } from "react-router";
 import { useAuth } from "./AuthContext";
 
@@ -125,7 +126,7 @@ function PreparingWorkspace() {
 
 export function WorkspaceOnboarding() {
   const a = useAuth();
-  const { name, setName, error, pending, submit } = useWorkspaceOnboarding();
+  const { name, setName, slug, slugError, error, pending, submit } = useWorkspaceOnboarding();
   if (
     a.loading ||
     a.failed ||
@@ -154,12 +155,30 @@ export function WorkspaceOnboarding() {
             maxLength={100}
           />
         </label>
+        {/* bug-007: the Workspace slug field of Create workspace (Admin 072, Implementation Decision 7). */}
+        <KeyField
+          label="Workspace slug"
+          name="slug"
+          value={slug.value}
+          error={slugError}
+          disabled={pending}
+          onChange={slug.set}
+          help={
+            <>
+              Developers connect to{" "}
+              <code>
+                {window.location.origin}/mcp/{slug.value || "<slug>"}/&lt;environment&gt;
+              </code>
+              . The slug cannot change after the workspace is created.
+            </>
+          }
+        />
         {error ? (
           <p className="auth-error" role="alert">
             {error}
           </p>
         ) : null}
-        <button className="cp-admin-button auth-primary" disabled={pending}>
+        <button className="cp-admin-button auth-primary" disabled={pending || Boolean(slugError)}>
           {pending ? "Creating workspace…" : "Create workspace"}
         </button>
       </form>
