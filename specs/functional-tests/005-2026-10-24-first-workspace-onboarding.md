@@ -25,9 +25,9 @@ scenarios:
     expected:
       - One workspace is created with the slug acme; Sandbox and Production come from the backend.
     last_run:
-      date: null
-      result: not_run
-      notes: Rewritten by bug-007 (the slug field of Admin 072 and the run with Beatriz from a reset).
+      date: 2026-12-18
+      result: passed
+      notes: Rewritten by bug-007 (the slug field of Admin 072 and the run with Beatriz from a reset). One workspace Acme with the slug acme; the second click found no button, because the preparing steps replace the form; the environments are demo, production and sandbox.
 ---
 
 # Functional test: First Workspace Onboarding
