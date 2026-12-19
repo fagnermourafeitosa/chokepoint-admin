@@ -174,7 +174,7 @@ The image takes two build arguments, `VITE_UMAMI_URL` (the Umami origin) and `VI
 | 071 | [Test the Rules of a Tool Against a Sample Call](specs/071-2026-12-12-test-rules-against-a-sample-call.md) | Implemented |
 | 072 | [One MCP URL for All the Servers](specs/072-2026-12-12-one-mcp-url.md) | Implemented |
 | 073 | [Umami on the Admin](specs/073-2026-12-18-umami-on-the-admin.md) | Implemented |
-| 074 | [Users of a Workspace](specs/074-2026-12-19-workspace-users.md) | Not Implemented |
+| 074 | [Users of a Workspace](specs/074-2026-12-19-workspace-users.md) | In Progress |
 | bug-001 | [Grants of Removed Tools Are Hidden and Can Not Be Removed](specs/bug-001-2026-11-28-grants-of-removed-tools.md) | Implemented |
 | bug-002 | [The Selected Environment Is Lost on a Page Load](specs/bug-002-2026-11-28-environment-lost-on-page-load.md) | Implemented |
 | bug-003 | [Investigate Has No Text for a Tool Outside the Instance Tools](specs/bug-003-2026-11-28-investigate-text-of-outside-instance-tools.md) | Implemented |

@@ -3,7 +3,7 @@
 - **Specification ID**: 074
 - **Date**: 2026-12-19
 - **Slug**: workspace-users
-- **Status**: Not Implemented
+- **Status**: In Progress
 - **Owner**: Admin (`src/features/account`)
 - **Related Specification**: [Backend 129 — Workspace Users and Invitations](../../backend/specs/129-2026-12-19-workspace-users-and-invitations.md), [Backend 116 — Environment Roles in OpenFGA](../../backend/specs/116-2026-11-30-environment-roles-in-openfga.md), [070 — Workspace Permissions in the Admin](070-2026-12-09-workspace-permissions.md)
 - **Visual reference**: [prototype folder](prototypes/074-2026-12-19-workspace-users/), pages `/account/prototype/users` and `/prototype/invite`
@@ -89,11 +89,23 @@ The account area gets a **Users** tab, between Workspaces and Events export. It 
 
 ## Acceptance Criteria
 
-- [ ] Users tab between Workspaces and Events export, only for a person with `can_edit` on a workspace.
-- [ ] Table, dialog and confirmations as in Solution items 2 to 8.
-- [ ] Role rules of Solution items 5 and 6, also when the backend refuses (a 403 shows as a notice).
-- [ ] `npm run check` and `npm run build` pass.
-- [ ] Functional test: not written yet.
+- [ ] 1. **Tab.** Users sits between Workspaces and Events export and shows only to a person with `can_edit` on at least one workspace; `/account/users` by address sends anyone else to Workspaces. The Workspace select lists only the workspaces with `can_edit`.
+- [ ] 2. **Table.** Columns User, Role, Status, Since and Actions, as in Solution item 3: initials, name and email (the email alone for an invitation), the You badge on the own row, the Active, Invited and Expired badges, the date with "Invited by" for an invitation, the pager under it, and the loading, empty and error states of the other account tables.
+- [ ] 3. **Invite people.** The dialog of Solution item 4 accepts several addresses separated by a comma or a new line, offers only the roles the person may give, shows under the Role select what the chosen role does, and names the count on the button. After sending, each invitation appears in the table as Invited and a notice says where they went. An address the backend refuses shows its reason in the dialog, and the others are sent.
+- [ ] 4. **Who gives which role.** A superadmin sees the role select and the actions on every row but their own; an admin sees them only on viewers and members, and the dialog offers them only Viewer and Member, with the line that only a superadmin invites an admin or a superadmin (Solution item 5).
+- [ ] 5. **Your own row.** The row of the person signed in shows the role as a badge and no action, for every role (Solution item 6).
+- [ ] 6. **Change role.** Choosing a role in a row saves it, and a notice names the person, the new role and the workspace. A refused change puts back the earlier role and shows the reason.
+- [ ] 7. **Remove and Cancel invitation.** Each opens the confirmation of Solution item 8; confirming removes the row and shows the notice. Resend moves the date to today and says the earlier link no longer works (Solution item 7).
+- [ ] 8. **Refusals.** A 403 from the backend shows as a notice near the action and changes nothing in the table.
+- [ ] 9. **Accept page.** `/invite/<token>` opens outside the Admin layout, without a session, with the workspace, who invited and the role with what it does (Solution item 9).
+- [ ] 10. **New address.** The email shows read-only with the line that it needs no other confirmation; Continue is enabled once a name is typed; after it the password page of the identity provider opens and then the Sandbox of the workspace, signed in. No second e-mail arrives. No password field exists in the Admin.
+- [ ] 11. **Existing account and signed in.** An address with an account shows Sign in and join and comes back joined after the sign-in; a session with the invited address shows Join <workspace>.
+- [ ] 12. **Other account.** A session with another e-mail shows the warning notice, Sign out and continue, and Back to my workspaces; the invitation stays open.
+- [ ] 13. **Expired and no longer valid.** An expired link shows the date and who to ask; a canceled, used or replaced link shows "This invitation no longer works". Neither shows a form.
+- [ ] 14. **Joined.** After acceptance the page says the person joined and the role, and the Sandbox of the workspace opens; the Workspaces table lists it with that role.
+- [ ] 15. **Prototype.** The routes `/account/prototype/users` and `/prototype/invite` are removed and the prototype is marked Archived in `specs/prototypes/README.md`.
+- [ ] 16. `npm run check` and `npm run build` pass.
+- [ ] 17. Functional test: [074-2026-12-19-workspace-users.md](functional-tests/074-2026-12-19-workspace-users.md)
 
 ---
 
