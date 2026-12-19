@@ -25,8 +25,6 @@ function prototype(file: string, name: string): ReactElement {
 }
 
 const pages: Record<string, { path: string; element: ReactElement }> = {
-  '074': { path: 'users', element: prototype('074-2026-12-19-workspace-users/UsersPrototype.tsx', 'UsersPrototype') },
-  '074-invite': { path: 'invite', element: prototype('074-2026-12-19-workspace-users/InvitePrototype.tsx', 'InvitePrototype') },
 };
 
 // The index notes are Markdown: show `code` spans as code, the rest as text.

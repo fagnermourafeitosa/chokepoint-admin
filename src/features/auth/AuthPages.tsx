@@ -12,7 +12,7 @@ export function AuthFrame({ children, publicEntry = false }: { children: ReactNo
   return (
     <main className={publicEntry ? "auth-page auth-page--public" : "auth-page"}>
       <div className="auth-region">
-        <span className="auth-public-logo" role="img" aria-label="Xokepoint"><Wordmark /></span>
+        <span className="auth-public-logo" role="img" aria-label="Logo"><Wordmark /></span>
         {children}
       </div>
     </main>
