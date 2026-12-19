@@ -7,34 +7,32 @@ stack:
 data: Beatriz signed up and without a workspace (populate.py --until signup after reset.sh --yes). After the run, populate.py builds Acme on the workspace that S1 created. No new platform user, except Diego Ramos (second_admin.py) for S2, a second platform admin without a workspace.
 scenarios:
   - id: S1
-    title: The first workspace is created on the onboarding page with its slug
+    title: The first workspace is created on the onboarding page with the slug of its name
     criteria: [1, 2, 5]
     steps:
       - Sign in as Beatriz; the Admin opens Create your workspace at /onboarding/workspace.
-      - Type "Acme" in Workspace name.
-      - Check Workspace slug; clear it and type "Acme"; then type "demo"; then type "acme".
+      - Type "Demo" in Workspace name, then "123", then "Acme", and read the help below it each time.
       - Click Create workspace.
     expected:
-      - Workspace slug shows "acme" while the name is typed, with the help "Developers connect to http://acme.localhost:5174/mcp/acme/<environment>. The slug cannot change after the workspace is created."
-      - '"Acme" in the slug shows the format text and disables Create workspace; "demo" shows "This slug is reserved."'
+      - The page has Workspace name and no slug field.
+      - The help shows demo-<4 characters> for "Demo", workspace for "123" and acme for "Acme", in "Developers connect to https://acme.xokepoint.localhost/mcp/<slug>/<environment>. The slug cannot change after the workspace is created."
       - POST /api/v1/workspaces sends {"name":"Acme","slug":"acme"} and answers 201; the preparing steps show, then the Overview of Acme opens.
-      - The workspace Acme has the slug acme and the environments Sandbox and Production.
     last_run:
-      date: 2026-12-18
+      date: 2026-12-19
       result: passed
-      notes: From reset.sh --yes, up.sh with the Admin of the task branch and populate.py --until signup. The slug showed acme while the name was typed; "Acme" showed the format text with Create workspace disabled; "demo" showed "This slug is reserved."; POST /api/v1/workspaces answered 201, the preparing steps showed and the Overview opened. GET /api/v1/workspaces listed one workspace, Acme, slug acme; its environments are demo, production and sandbox (the demo environment comes with the first workspace of an account, Backend 117). A second click found no button, because the preparing steps replace the form.
+      notes: From reset.sh --yes, up.sh with the Admin of the task branch and populate.py --until signup. Only Workspace name on the page; the help showed demo-a83c, workspace and acme; Create workspace answered 201 and the Overview opened. After the review fix, as Diego with his workspace deleted: "Demo" showed demo-lobs before and after more keystrokes, and the workspace was created with demo-lobs.
   - id: S2
-    title: A slug in use keeps the onboarding page with its error
+    title: A slug in use gets a suffix and the workspace is created
     criteria: [3]
     steps:
       - After S1, run second_admin.py; sign out and sign in as diego@globex.test (.local/second-admin.json); the Admin opens the onboarding page.
-      - Type "Acme Two" in Workspace name and "acme" in Workspace slug, the slug of the workspace of Beatriz, then click Create workspace.
+      - Type "Acme" in Workspace name, the name whose slug the workspace of Beatriz uses, then click Create workspace.
     expected:
-      - The page shows "Another workspace uses this slug." and stays on Create your workspace.
+      - The first POST answers 409 slug_in_use, the second sends acme-<4 characters> and answers 201, with no message; the Overview opens.
     last_run:
-      date: 2026-12-18
+      date: 2026-12-19
       result: passed
-      notes: After S1 and populate.py, second_admin.py signed up Diego Ramos without a workspace; Beatriz signed out and Diego signed in, and the Admin opened the onboarding page. "Acme Two" with the slug acme - POST /api/v1/workspaces answered 409, the page showed "Another workspace uses this slug." and stayed open. Then only the slug changed to globex - POST answered 201 (a new idempotency key), the preparing steps showed and the Overview opened; GET /api/v1/workspaces of Diego listed Acme Two, slug globex. An open second tab is not a way to reach this error - the Admin refreshes its workspaces and leaves the onboarding page.
+      notes: POST /api/v1/workspaces answered 409, then 201; GET /api/v1/workspaces of Diego lists Acme with the slug acme-or73. No message on the page. After the review fix, again from a deleted workspace: Acme created with acme-iky6, no message.
   - id: S3
     title: The demo instance builds Acme on the workspace of the onboarding page
     criteria: [4]
@@ -43,7 +41,7 @@ scenarios:
     expected:
       - populate.py finds the workspace Acme, creates no second workspace and builds its configuration; GET /api/v1/workspaces lists one workspace Acme.
     last_run:
-      date: 2026-12-18
+      date: 2026-12-19
       result: passed
       notes: populate.py after the onboarding page found the workspace Acme (same tenant id as the one created on the page), created no second workspace and built the whole configuration; GET /api/v1/workspaces listed one workspace.
 ---

@@ -3,7 +3,7 @@
 - **Specification ID**: bug-007
 - **Date**: 2026-12-18
 - **Slug**: first-workspace-without-slug
-- **Status**: In Progress
+- **Status**: Implemented
 - **Owner**: Auth (first workspace onboarding)
 - **Related Specification**: [Admin 072 — One MCP URL for All the Servers](072-2026-12-12-one-mcp-url.md), [Admin 005 — First Workspace Onboarding](005-2026-10-24-first-workspace-onboarding.md), [Admin 052 — First-access Onboarding](052-2026-11-12-first-access-onboarding.md), [Backend 119 — One MCP URL for All the Servers of an Agent](../../backend/specs/119-2026-12-11-one-mcp-url-for-all-servers.md)
 
@@ -62,7 +62,7 @@ Reopened on 2026-12-19 by the user: the slug is implicit. The first version show
 ## User Stories
 
 - [x] 1. As a new administrator, I want to create my first workspace right after sign-up, so that I can start configuring my agents.
-- [ ] 2. As a new administrator, I want the slug of my first workspace to come from its name without a field to fill, so that the MCP URL of my developers names my company and a slug in use never stops me.
+- [x] 2. As a new administrator, I want the slug of my first workspace to come from its name without a field to fill, so that the MCP URL of my developers names my company and a slug in use never stops me.
 - [x] 3. As a maintainer, I want the first-workspace scenario to run on the demo instance with the seed user, so that a change to workspace creation cannot break onboarding without a test failing.
 
 ---
@@ -88,13 +88,13 @@ Scenario S2 of the functional test of Admin 005 described the old onboarding wit
 
 ## Acceptance Criteria
 
-- [ ] 1. The onboarding page shows Workspace name and, below it, the help with the slug that the name gives; it has no slug field.
-- [ ] 2. Create workspace on the onboarding page sends `{ name, slug }` with the slug of the name and creates the workspace with that slug; Sandbox and Production come from the backend.
-- [ ] 3. A slug that another workspace uses is sent again with a hyphen and 4 random characters, and the workspace is created with no message; `demo` gets the suffix before the first request.
+- [x] 1. The onboarding page shows Workspace name and, below it, the help with the slug that the name gives; it has no slug field. — Functional test S1.
+- [x] 2. Create workspace on the onboarding page sends `{ name, slug }` with the slug of the name and creates the workspace with that slug; Sandbox and Production come from the backend. — Functional test S1 (201, slug acme).
+- [x] 3. A slug that another workspace uses is sent again with a hyphen and 4 random characters, and the workspace is created with no message; `demo` gets the suffix before the first request. — Functional test S1 (demo-lobs shown and created) and S2 (409, then 201 with acme-or73, and acme-iky6 after the review fix).
 - [x] 4. `populate.py --until signup` stops after the sign-up, and a later `populate.py` builds Acme on the workspace created in the onboarding page. — Functional test S3.
-- [ ] 5. **Required:** the first-workspace scenario runs on the onboarding page from a reset of the demo instance, with Beatriz and no new platform user, and passes. This specification does not go to Waiting Approve without it.
-- [ ] 6. `npm run check` and `npm run build` pass.
-- [ ] 7. Functional test: [bug-007-2026-12-18-first-workspace-without-slug.md](functional-tests/bug-007-2026-12-18-first-workspace-without-slug.md)
+- [x] 5. **Required:** the first-workspace scenario runs on the onboarding page from a reset of the demo instance, with Beatriz and no new platform user, and passes. This specification does not go to Waiting Approve without it. — Functional test S1, from `reset.sh --yes`.
+- [x] 6. `npm run check` and `npm run build` pass. — Both run on this branch.
+- [x] 7. Functional test: [bug-007-2026-12-18-first-workspace-without-slug.md](functional-tests/bug-007-2026-12-18-first-workspace-without-slug.md) — S1, S2 and S3 passed on 2026-12-19.
 
 ---
 
