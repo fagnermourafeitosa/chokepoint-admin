@@ -3,7 +3,7 @@
 - **Specification ID**: 073
 - **Date**: 2026-12-18
 - **Slug**: umami-on-the-admin
-- **Status**: Waiting Approve
+- **Status**: Implemented
 - **Owner**: admin (`index.html` or the application entry, `infra/Dockerfile`)
 - **Related Specification**: [Backend 127 — Umami Analytics Behind Envoy](../../backend/specs/127-2026-12-18-umami-analytics.md) (the Umami service, the Admin CSP that Envoy writes, the `Admin` website and the build arguments of the Admin Terraform module); [Frontend 045 — Umami on the Site and the Privacy Notice 1.4](../../frontend/specs/045-2026-12-18-umami-on-the-site.md) (the notice that states the Admin measurement).
 
