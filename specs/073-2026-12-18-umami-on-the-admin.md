@@ -71,6 +71,7 @@ No data say which screens administrators open, how often, or where they stop.
 - [ ] 4. With Do Not Track on, no request goes to the Umami origin.
 - [ ] 5. No `umami.track` or `umami.identify` call exists in the Admin source.
 - [ ] 6. `npm run check` and `npm run build` pass.
+- [ ] 7. Documentation, updated on the task branch with the new pieces and checked at the documentation check: `README.md` (Container Image and Deploy: the `VITE_UMAMI_URL` and `VITE_UMAMI_WEBSITE_ID` build arguments, the tracker only when both are set, the build failure on an invalid value). The backend `PRODUCT.md` and the public documentation are checked, and the report says why each needs no change.
 
 ---
 
