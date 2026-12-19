@@ -15,6 +15,11 @@ COPY public ./public
 COPY src ./src
 COPY docs/design-system/styles ./docs/design-system/styles
 COPY docs/design-system/fonts ./docs/design-system/fonts
+# Admin 073: the Umami tracker, set only by the production and local Terraform roots.
+ARG VITE_UMAMI_URL
+ARG VITE_UMAMI_WEBSITE_ID
+ENV VITE_UMAMI_URL=$VITE_UMAMI_URL \
+    VITE_UMAMI_WEBSITE_ID=$VITE_UMAMI_WEBSITE_ID
 RUN npm run build
 
 # The Alpine variant has wget, for the container health check (Backend 072). The deployment

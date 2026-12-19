@@ -93,6 +93,8 @@ Hooks live apart from JSX, one file per concern.
 
 `infra/Dockerfile` builds the static site and serves it with static-web-server on port 8080, with `/health` for the health check. Unknown paths return `index.html`, so client routes load directly. The image does not route `/api` and sets no security header: Envoy does both. There is no development image.
 
+The image takes two build arguments, `VITE_UMAMI_URL` (the Umami origin) and `VITE_UMAMI_WEBSITE_ID` (the `Admin` website ID), which the Admin Terraform roots of `local` and `production` pass. With both set, the build writes the Umami tracker into `index.html`, for page views only, with Do Not Track respected and the query string and fragment dropped; with either empty there is no tracker. A URL that is not an `https:` origin with no path, or an ID that is not a UUID, fails the build.
+
 `infra/deploy.sh` deploys to `local` and then `production` (or one of them as argument). It needs a clean checkout equal to `origin/main` and the sibling `backend` and `dev-infra` checkouts. The Admin has its own Terraform root, so a deploy changes only the Admin container. It shows each plan and asks before it applies, and the new container is healthy before the old one stops. A rollback is a revert commit on `main`, deployed the same way. See `backend/INFRA.md`, Application Deploys.
 
 ## Specifications
