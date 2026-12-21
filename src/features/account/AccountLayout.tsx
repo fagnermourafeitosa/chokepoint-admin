@@ -4,7 +4,9 @@ import { BarricadeIcon } from './BarricadeIcon';
 import { Wordmark } from '../../components/brand/Wordmark';
 import { ProfileMenu } from '../../components/header/ProfileMenu';
 import { useAuth } from '../auth/AuthContext';
-import { canEdit } from '../auth/permissions';
+import { canEdit, canView } from '../auth/permissions';
+import { PrimaryNavigation } from '../../components/header/PrimaryNavigation';
+import { navigation } from '../../app/navigation';
 import '../../layouts/admin-layout.css';
 import '../../components/header/admin-header.css';
 import './account.css';
@@ -23,7 +25,8 @@ export function AccountLayout() {
         <div className="cp-admin-topbar-inner admin-topbar-inner">
           <Link className="cp-admin-brand" to="/account/workspaces" aria-label="Account home"><Wordmark /></Link>
           <span className="admin-nav-divider" aria-hidden="true" />
-          <span className="account-topbar-title">Account</span>
+          {/* The Admin sections, so the way back to the dashboard is in the top bar. */}
+          <PrimaryNavigation items={canView(auth.workspace) ? navigation : navigation.filter((item) => item.needs === 'dashboard')} />
           <div className="admin-nav-actions">
             <ProfileMenu email={auth.session?.user.email || auth.session?.user.display_name || ''} />
           </div>

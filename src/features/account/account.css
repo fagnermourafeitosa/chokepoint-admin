@@ -18,7 +18,6 @@
 .account-name-field { width: 32rem; max-width: 100%; }
 .account-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--cp-admin-space-3); padding-top: var(--cp-admin-space-6); border-top: 1px solid var(--cp-admin-color-border); }
 .account-actions > span { display: flex; gap: var(--cp-admin-space-3); }
-.account-topbar-title { font-size: var(--cp-admin-type-small); font-weight: var(--cp-admin-weight-semibold); }
 .account-tabs { margin-block-end: var(--cp-admin-space-6); }
 .account-danger { margin-top: var(--cp-admin-space-8); padding-top: var(--cp-admin-space-6); border-top: 1px solid var(--cp-admin-color-border); justify-items: start; }
 .account-danger h2 { color: var(--cp-admin-color-danger); }
